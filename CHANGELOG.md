@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.3](https://github.com/jrjohn/arcana-angular/compare/v1.5.2...v1.5.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** update angular monorepo to v22.3.2 ([#174](https://github.com/jrjohn/arcana-angular/issues/174)) ([f6f1683](https://github.com/jrjohn/arcana-angular/commit/f6f16830596e9d3a0c5923082524773c3cd1f2e7))
+* **deps:** update dependency @playwright/test to v1.65.2 ([#175](https://github.com/jrjohn/arcana-angular/issues/175)) ([01f587a](https://github.com/jrjohn/arcana-angular/commit/01f587a6847644d247949c4efbba705aaf158dee))
+
 ## [1.5.2](https://github.com/jrjohn/arcana-angular/compare/v1.5.1...v1.5.2) (2026-11-26)
 
 
