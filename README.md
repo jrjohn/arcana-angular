@@ -3,7 +3,7 @@
 <div align="center">
 
 [![Architecture Rating](.github/badges/architecture-rating-9-4-10-gold-svg-db2efe70.svg)](#architecture-evaluation)
-![Angular](.github/badges/angular-22-3-0-red-9b1e7681.svg)
+![Angular](.github/badges/angular-22-3-2-red-4c587d04.svg)
 ![TypeScript](.github/badges/typescript-6-0-3-blue-513125ef.svg)
 ![RxJS](.github/badges/rxjs-7-8-2-purple-43b047ea.svg)
 ![Tests](.github/badges/tests-909-passing-success-c3620727.svg)
