@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.5](https://github.com/jrjohn/arcana-angular/compare/v1.5.4...v1.5.5) (2026-12-03)
+
+
+### Bug Fixes
+
+* **security:** safe-qube 77.0 → 98.6 ([#180](https://github.com/jrjohn/arcana-angular/issues/180)) ([cfb66ba](https://github.com/jrjohn/arcana-angular/commit/cfb66ba209855c133e98a2966bfb623a750b6e21))
+
 ## [1.5.4](https://github.com/jrjohn/arcana-angular/compare/v1.5.3...v1.5.4) (2026-12-02)
 
 
