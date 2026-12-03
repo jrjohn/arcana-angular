@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     chromium \
     && rm -rf /var/lib/apt/lists/*
 
-# Wrapper: always inject --no-sandbox so ChromeHeadless works as root in Docker
+# Wrapper: always inject --no-sandbox (no user namespaces in the CI container)
 RUN printf '#!/bin/sh\nexec /usr/bin/chromium --no-sandbox "$@"\n' \
       > /usr/local/bin/chromium-nosandbox && \
     chmod +x /usr/local/bin/chromium-nosandbox
@@ -13,7 +13,9 @@ RUN printf '#!/bin/sh\nexec /usr/bin/chromium --no-sandbox "$@"\n' \
 ENV CHROME_BIN=/usr/local/bin/chromium-nosandbox
 
 WORKDIR /app
-COPY package.json package-lock.json ./
+RUN chown node:node /app
+USER node
+COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --legacy-peer-deps
 ARG CACHEBUST=1
-COPY . .
+COPY --chown=node:node . .
