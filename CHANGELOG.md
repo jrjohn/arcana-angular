@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.7](https://github.com/jrjohn/arcana-angular/compare/v1.5.6...v1.5.7) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** update dependency i18next to v27 ([#184](https://github.com/jrjohn/arcana-angular/issues/184)) ([ed1bc64](https://github.com/jrjohn/arcana-angular/commit/ed1bc645441ab870e1b20a9beead2c72a875841a))
+
 ## [1.5.6](https://github.com/jrjohn/arcana-angular/compare/v1.5.5...v1.5.6) (2026-12-04)
 
 
