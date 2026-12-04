@@ -67,5 +67,8 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.3.0",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "i18next": "^26.3.4"
   }
 }
