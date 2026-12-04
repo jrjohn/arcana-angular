@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.6](https://github.com/jrjohn/arcana-angular/compare/v1.5.5...v1.5.6) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** override i18next ^26.3.4 (compodoc 2.0.0 寫死 26.3.3) ([9215866](https://github.com/jrjohn/arcana-angular/commit/92158667562eb71446205e666351ee537a9d24b2))
+* **deps:** override i18next to ^26.3.4 ([#182](https://github.com/jrjohn/arcana-angular/issues/182)) ([9215866](https://github.com/jrjohn/arcana-angular/commit/92158667562eb71446205e666351ee537a9d24b2))
+
 ## [1.5.5](https://github.com/jrjohn/arcana-angular/compare/v1.5.4...v1.5.5) (2026-12-03)
 
 
