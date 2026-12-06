@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.8](https://github.com/jrjohn/arcana-angular/compare/v1.5.7...v1.5.8) (2026-12-06)
+
+
+### Bug Fixes
+
+* **image:** 1/26 → 0/0 critical/high ([#186](https://github.com/jrjohn/arcana-angular/issues/186)) ([052c1d2](https://github.com/jrjohn/arcana-angular/commit/052c1d29bbce870c7b3ea30768887f95b55019d7))
+* **image:** runtime 基底補 apk upgrade,critical/high 1/26 → 0/0 ([052c1d2](https://github.com/jrjohn/arcana-angular/commit/052c1d29bbce870c7b3ea30768887f95b55019d7))
+
 ## [1.5.7](https://github.com/jrjohn/arcana-angular/compare/v1.5.6...v1.5.7) (2026-12-04)
 
 
