@@ -1,6 +1,6 @@
 {
   "name": "arcana-angular",
-  "version": "1.5.8",
+  "version": "1.5.9",
   "scripts": {
     "ng": "ng",
     "start": "ng serve --proxy-config proxy.conf.json",
