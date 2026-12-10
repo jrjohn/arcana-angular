@@ -1,0 +1,157 @@
+# README claim -> wiring + tests ledger, checked by arch-qube rule `readme-claims` (#23).
+# Format: https://github.com/jrjohn/arcana-arch-qube/blob/main/docs/readme-claims.md
+# Re-verified against code on 2026-12-10.
+version: 1
+claims:
+  - id: clean-architecture
+    readme: "Clean Architecture (3-Layer)"
+    wired:
+      - symbol: UserRepositoryImpl
+        from: src/app/app.config.ts
+      - symbol: UserDaoImpl
+        from: src/app/app.config.ts
+      - USER_REPOSITORY_TOKEN
+    tests:
+      - src/app/repository/impl/user.repository.impl.spec.ts
+  - id: mvvm-ioe
+    readme: "MVVM with Input/Output/Effect Pattern"
+    wired:
+      - BaseViewModel
+      - UserFormViewModel
+    tests:
+      - src/app/presentation/features/users/user-form/user-form.view-model.spec.ts
+  - id: navgraph
+    readme: "Type-Safe Navigation (NavGraph Pattern)"
+    wired:
+      - NavGraphService
+    tests:
+      - src/app/domain/services/nav-graph.service.spec.ts
+  - id: four-layer-cache
+    readme: "4-Layer Offline-First Caching"
+    wired:
+      - MemoryCacheService
+      - CacheService
+      - IndexedDbService
+    tests:
+      - src/app/repository/impl/user.repository.impl.spec.ts
+      - src/app/data/storage/cache.service.spec.ts
+      - src/app/data/storage/memory-cache.service.spec.ts
+  - id: dto-mapper
+    readme: "DTO/Mapper Pattern"
+    wired:
+      - UserMapper
+    tests:
+      - src/app/data/mappers/user.mapper.spec.ts
+  - id: csp
+    readme: "Content Security Policy (CSP)** (Experimental"
+    status: experimental
+    tests: []
+  - id: sanitization
+    readme: "Input Sanitization Service"
+    wired:
+      - SanitizationService
+    tests:
+      - src/app/domain/services/sanitization.service.spec.ts
+      - src/app/presentation/features/users/user-form/user-form.view-model.spec.ts
+  - id: interceptors
+    readme: "HTTP Interceptors"
+    wired:
+      - symbol: authInterceptor
+        from: src/app/app.config.ts
+      - symbol: errorInterceptor
+        from: src/app/app.config.ts
+    tests:
+      - src/app/data/interceptors/auth.interceptor.spec.ts
+      - src/app/data/interceptors/error.interceptor.spec.ts
+  - id: onpush-layout
+    readme: "OnPush Change Detection** on the layout shell"
+    wired:
+      - HeaderComponent
+      - SidebarComponent
+      - MainLayoutComponent
+    tests:
+      - src/app/presentation/layout/on-push.spec.ts
+  - id: lazy-loading
+    readme: "Lazy Loading & Code Splitting"
+    wired:
+      - HOME_ROUTES
+      - USERS_ROUTES
+    tests:
+      - src/app/app.routes.spec.ts
+  - id: i18n
+    readme: "Built-in I18nService"
+    wired:
+      - I18nService
+    tests:
+      - src/app/domain/services/i18n.service.spec.ts
+  - id: bootstrap
+    readme: "Bootstrap 5 Integration"
+    wired:
+      - SidebarComponent
+    tests:
+      - src/app/presentation/layout/sidebar/sidebar.component.spec.ts
+  - id: ng-bootstrap
+    readme: "ng-bootstrap Components"
+    wired:
+      - ConfirmationDialogComponent
+    tests:
+      - src/app/presentation/shared/components/confirmation-dialog/confirmation-dialog.component.spec.ts
+  - id: sanitize-html
+    readme: "HTML Sanitization"
+    wired:
+      - SanitizationService
+    tests:
+      - src/app/domain/services/sanitization.service.spec.ts
+  - id: sanitize-url
+    readme: "URL Sanitization"
+    wired:
+      - SanitizationService
+    tests:
+      - src/app/domain/services/sanitization.service.spec.ts
+  - id: sanitize-email
+    readme: "Email Validation"
+    wired:
+      - SanitizationService
+    tests:
+      - src/app/domain/services/sanitization.service.spec.ts
+  - id: sanitize-filename
+    readme: "Filename Sanitization"
+    wired:
+      - SanitizationService
+    tests:
+      - src/app/domain/services/sanitization.service.spec.ts
+  - id: sanitize-sql
+    readme: "SQL Injection Prevention"
+    wired:
+      - SanitizationService
+    tests:
+      - src/app/domain/services/sanitization.service.spec.ts
+  - id: xss-detection
+    readme: "XSS Detection"
+    wired:
+      - SanitizationService
+    tests:
+      - src/app/domain/services/sanitization.service.spec.ts
+  - id: auth-interceptor-detail
+    readme: "Auth Interceptor**: Auto-injects Bearer tokens"
+    wired:
+      - symbol: authInterceptor
+        from: src/app/app.config.ts
+    tests:
+      - src/app/data/interceptors/auth.interceptor.spec.ts
+  - id: error-interceptor-detail
+    readme: "Error Interceptor**: Centralized error handling"
+    wired:
+      - symbol: errorInterceptor
+        from: src/app/app.config.ts
+    tests:
+      - src/app/data/interceptors/error.interceptor.spec.ts
+non_features:
+  - readme: "Every item below is mapped to code and tests"
+    reason: 段落說明，不是功能
+  - readme: "Unit Tests** (Jasmine + Karma"
+    reason: 測試資產本身；數字為 2026-12-10 用 docker-compose.test.yml（CI 同一指令）實測
+  - readme: "21 E2E Tests"
+    reason: 測試資產本身；README 已註明只在本機跑、不在 CI；數字為 2026-12-10 計數
+  - readme: "Code Quality Tools"
+    reason: 開發工具設定（Prettier 設定、tsconfig strict、tools/githooks），不是執行期功能
