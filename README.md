@@ -2,14 +2,9 @@
 
 <div align="center">
 
-[![Architecture Rating](.github/badges/architecture-rating-9-4-10-gold-svg-db2efe70.svg)](#architecture-evaluation)
 ![Angular](.github/badges/angular-22-3-2-red-4c587d04.svg)
 ![TypeScript](.github/badges/typescript-6-0-3-blue-513125ef.svg)
 ![RxJS](.github/badges/rxjs-7-8-2-purple-43b047ea.svg)
-![Tests](.github/badges/tests-909-passing-success-c3620727.svg)
-![Coverage](.github/badges/coverage-81-1-brightgreen-d34515f8.svg)
-![E2E Tests](.github/badges/e2e-tests-22-passing-success-ef2d48c9.svg)
-![Documentation](.github/badges/documentation-10-10-high-res-diagrams-br-d3f22120.svg)
 ![License](.github/badges/license-mit-green-14dede9c.svg)
 
 **Production-ready Angular application with Clean Architecture, Offline-First capabilities, and Enterprise Security**
@@ -84,169 +79,53 @@
 
 ## Architecture Evaluation
 
-### Overall Architecture Rating: **9.4/10** (Exceptional) 🎯
+Measured by [arch-qube](https://github.com/jrjohn/arcana-arch-qube) (`--framework angular --no-ai`), run on every CI build — see `tools/arch-check.sh`.
+Last measured: **2026-12-10, 98.9/100**. README feature claims are checked against code and tests by arch-qube rule `readme-claims` using [`docs/readme-claims.yaml`](docs/readme-claims.yaml).
 
-This Angular application demonstrates exceptional architecture with enterprise-grade patterns and best practices.
-
-| Category | Rating | Details |
-|----------|--------|---------|
-| **Clean Architecture** | ⭐⭐⭐⭐⭐ 10/10 | Perfect 3-layer separation (Presentation → Domain → Data) |
-| **Offline-First** | ⭐⭐⭐⭐⭐ 10/10 | 4-layer caching (Memory → LRU → IndexedDB → API) |
-| **Type Safety** | ⭐⭐⭐⭐⭐ 10/10 | TypeScript strict mode, no implicit `any`, 177 private modifiers |
-| **State Management** | ⭐⭐⭐⭐⭐ 10/10 | MVVM + Input/Output/Effect pattern (100% UDF compliant) |
-| **Security** | ⭐⭐⭐⭐⭐ 10/10 | CSP headers, input sanitization (277 lines), XSS protection |
-| **Testing** | ⭐⭐⭐⭐☆ 8.5/10 | 374 unit tests (99.5% pass rate), 48.08% coverage, 22 E2E tests |
-| **Performance** | ⭐⭐⭐⭐⭐ 9/10 | OnPush detection, Signals (99+ uses), lazy loading |
-| **Code Quality** | ⭐⭐⭐⭐⭐ 10/10 | Zero `any` types, 12 design patterns, strict mode enforced |
-| **Navigation** | ⭐⭐⭐⭐⭐ 10/10 | Type-safe NavGraph pattern (21 routes, 5 modules) |
-| **i18n** | ⭐⭐⭐⭐⭐ 10/10 | 6-language support with runtime switching |
-| **Documentation** | ⭐⭐⭐⭐⭐ 10/10 | High-res diagrams (4.3 MB), comprehensive docs |
-
-### Key Strengths
-
-- ✅ **Enterprise-Ready Architecture**: Clean separation of concerns with clear boundaries
-- ✅ **Unidirectional Data Flow (UDF)**: 100% UDF compliant with MVVM + Input/Output/Effect pattern ([verified](docs/UDF-PATTERN-VERIFICATION.md))
-- ✅ **Exceptional Type Safety**: Zero `any` types, full TypeScript strict mode
-- ✅ **Production Security**: CSP headers, input sanitization, XSS/CSRF protection
-- ✅ **Offline-First Excellence**: 4-layer caching with intelligent fallback strategy
-- ✅ **Modern Angular Patterns**: Standalone components, functional interceptors, Signals
-- ✅ **Developer Experience**: Comprehensive base classes, code generation templates
-- ✅ **Scalability**: Lazy loading, virtual scrolling, optimized change detection
-
-### Recent Improvements
-
-- ✅ **Architecture Re-Evaluation**: Updated rating from 9.3/10 to **9.4/10** with comprehensive analysis
-- ✅ **High-Resolution Diagrams**: 13 diagrams regenerated at 3687x3468px (4.3 MB, 9x larger than before)
-- ✅ **Documentation Infrastructure**: Complete `docs/` structure with generation scripts and guides
-- ✅ **Security Enhanced**: Comprehensive sanitization service verified (277 lines, 10/10 rating)
-- ✅ **UDF Pattern Verification**: Formally verified 100% Unidirectional Data Flow compliance ([docs](docs/UDF-PATTERN-VERIFICATION.md))
-- ✅ **Test Coverage Boost**: Improved from 39.64% to 48.08% (+8.44pp), added 120 new comprehensive tests
-- ✅ **E2E Testing**: Playwright configured with 22 E2E tests across 4 test suites (home, users, forms, a11y)
-- ✅ **API Documentation**: Compodoc integrated with 52% documentation coverage
-- ✅ **Data Layer Testing**: Complete test coverage for API service, mappers, and caching layers (85-95%)
-- ✅ **Test Reports**: Interactive coverage dashboard and detailed analysis reports
-- 🎯 **Coverage Goals**: Currently 48.08%, targeting 60% (short term) → 75% (medium) → 90% (long term)
+> The earlier self-assessed "9.4/10" rating and its per-category table were removed (2026-12-10): they were not produced by any repeatable measurement, and several numbers in it (374 tests, 48% coverage, 21 routes, virtual scrolling) no longer matched the code.
 
 ---
 
 ## Features
 
+Every item below is mapped to code and tests in [`docs/readme-claims.yaml`](docs/readme-claims.yaml) and checked on every CI build by arch-qube rule `readme-claims`. Items marked *Experimental* exist but are not wired end-to-end or not covered by CI tests.
+
 ### 🏗️ Architecture & Design Patterns
 
-- **Clean Architecture (3-Layer)**
-  - **Presentation Layer**: Components, ViewModels, UI logic
-  - **Domain Layer**: Business logic, entities, services
-  - **Data Layer**: Repositories, DTOs, API clients, caching
-
-- **MVVM with Input/Output/Effect Pattern**
-  - Structured ViewModel pattern for predictable state management
-  - Clear separation: Inputs (user actions) → Outputs (state) → Effects (side effects)
-  - Example: [user-form.view-model.ts](src/app/presentation/features/users/user-form/user-form.view-model.ts)
-
-- **Type-Safe Navigation (NavGraph Pattern)**
-  - Centralized navigation service with compile-time route validation
-  - No magic strings, full IDE autocomplete support
-  - Example: [nav-graph.service.ts](src/app/domain/services/nav-graph.service.ts)
+- **Clean Architecture (3-Layer)**: presentation (components, ViewModels) → domain (services, entities) → data (repository, DAO, DTOs, caching); only `app.config.ts` binds the `*Impl` classes
+- **MVVM with Input/Output/Effect Pattern**: Inputs (user actions) → Outputs (read-only Signals) → Effects (one-time events), e.g. [user-form.view-model.ts](src/app/presentation/features/users/user-form/user-form.view-model.ts)
+- **Type-Safe Navigation (NavGraph Pattern)**: typed navigation methods instead of string paths, see [nav-graph.service.ts](src/app/domain/services/nav-graph.service.ts)
 
 ### 📦 Data Management
 
-- **4-Layer Offline-First Caching**
-  1. **Memory Cache**: Instant access (LRU eviction)
-  2. **LRU Cache**: Fast in-memory store with TTL
-  3. **IndexedDB**: Persistent browser storage (Dexie)
-  4. **API**: Remote backend (reqres.in for demo)
-
-- **DTO/Mapper Pattern**
-  - Clean separation between API contracts and domain models
-  - Automatic conversion: `snake_case` (API) ↔ `camelCase` (domain)
-  - Type-safe transformations with validation
+- **4-Layer Offline-First Caching**: memory cache (FIFO, no TTL) → LRU cache with TTL → IndexedDB (Dexie) → API (reqres.in for demo), in `UserRepositoryImpl`
+- **DTO/Mapper Pattern**: `snake_case` API DTOs ↔ `camelCase` domain models
 
 ### 🔐 Security Hardening
 
-- **Content Security Policy (CSP)**
-  - XSS protection with strict CSP headers
-  - Clickjacking prevention (`X-Frame-Options: DENY`)
-  - MIME sniffing protection
-
-- **Input Sanitization Service**
-  - HTML/URL/email/filename sanitization
-  - XSS pattern detection and prevention
-  - SQL injection protection helpers
-  - Example: [sanitization.service.ts](src/app/domain/services/sanitization.service.ts)
-
-- **HTTP Interceptors**
-  - **Auth Interceptor**: Auto-inject Bearer tokens
-  - **Error Interceptor**: Centralized error handling, 401 auto-logout
-  - Example: [auth.interceptor.ts](src/app/data/interceptors/auth.interceptor.ts), [error.interceptor.ts](src/app/data/interceptors/error.interceptor.ts)
+- **Content Security Policy (CSP)** (Experimental — a `<meta>` tag in `src/index.html` only; no server config ships with this repo and no CI test checks it. Browsers ignore `X-Frame-Options` / `frame-ancestors` in `<meta>`: set them as HTTP headers on your web server)
+- **Input Sanitization Service**: HTML/URL/email/filename sanitization and XSS pattern checks, used by the user form, see [sanitization.service.ts](src/app/domain/services/sanitization.service.ts)
+- **HTTP Interceptors**: auth interceptor adds the Bearer token; error interceptor centralizes errors and logs out on 401
 
 ### 🚀 Performance Optimizations
 
-- **OnPush Change Detection**
-  - Components only re-render when inputs change
-  - Significant performance boost for large lists
-
-- **Lazy Loading & Code Splitting**
-  - Route-based lazy loading
-  - Standalone components reduce bundle size
-
-- **Virtual Scrolling**
-  - Efficient rendering of large datasets
-  - Only renders visible items + buffer
-
-- **RxJS Best Practices**
-  - Proper subscription management with `takeUntilDestroyed()`
-  - Memory leak prevention
-  - Backpressure handling
+- **OnPush Change Detection** on the layout shell (header, sidebar, main layout); feature components still use the default strategy
+- **Lazy Loading & Code Splitting**: the layout and every feature route load through `loadComponent` / `loadChildren`
 
 ### 🌍 Internationalization (i18n)
 
-- **@ngx-translate Integration**
-  - Centralized `TranslationService` wrapper
-  - JSON translation files: `en.json`, `zh-TW.json`
-  - Runtime language switching
-  - Type-safe translation keys
+- **Built-in I18nService** (no @ngx-translate): 6 languages (en, zh, zh-TW, es, fr, de) with Signal-based runtime switching, used by header, sidebar and user list
 
 ### 🧪 Testing & Quality
 
-- **374 Unit Tests** (48.08% coverage, 99.5% pass rate)
-  - Component tests with TestBed
-  - Service tests with dependency injection
-  - Interceptor tests with HttpTestingController
-  - ViewModel tests with signal assertions
-  - Repository tests with 4-layer caching
-  - Mapper tests for DTO ↔ Domain conversion
-  - See [Coverage Report](docs/test-reports/COVERAGE-REPORT.md)
-
-- **22 E2E Tests** (Playwright)
-  - Cross-browser testing (Chrome, Firefox, Safari)
-  - Mobile device testing (iPhone, Pixel)
-  - Accessibility compliance tests
-  - User journey validation
-
-- **Code Quality Tools**
-  - ESLint with strict rules
-  - Prettier code formatting
-  - TypeScript strict mode
-  - Pre-commit hooks (recommended)
+- **914 Unit Tests** (Jasmine + Karma, 85.3% statement coverage — measured 2026-12-10 with `docker-compose.test.yml`, the same command CI runs)
+- **21 E2E Tests** (Playwright — run locally with `npm run e2e`; not part of CI): home, users, user form, accessibility suites
+- **Code Quality Tools**: Prettier (config in `package.json`; no ESLint is configured), TypeScript strict mode, git hooks running `tools/arch-check.sh`
 
 ### 📱 Responsive Design & UI Components
 
-- **Bootstrap 5 Integration**
-  - Modern `@use` syntax (Sass Modules)
-  - Mobile-first responsive design
-  - Custom SCSS variables and theming
-
-- **ng-bootstrap Components**
-  - Native Angular Bootstrap widgets (v21.0.0)
-  - Modal, Datepicker, Pagination, Tooltip, and more
-  - Tree-shakeable standalone component imports
-  - Full TypeScript support and accessibility
-  - See [NG-BOOTSTRAP.md](docs/NG-BOOTSTRAP.md) for usage guide
-
-- **Mobile Optimizations**
-  - Touch-friendly UI components
-  - Responsive navigation with sidebar
-  - Adaptive layouts for all screen sizes
+- **Bootstrap 5 Integration**: Bootstrap SCSS via `@use`, responsive grid with a collapsible sidebar
+- **ng-bootstrap Components**: Modal, Pagination, Tooltip, Dropdown, Nav, Collapse, Alert, Progressbar — see [NG-BOOTSTRAP.md](docs/NG-BOOTSTRAP.md)
 
 ---
 
@@ -331,7 +210,8 @@ Security is implemented through multiple layers:
 
 ### Navigation Flow (NavGraph Pattern)
 
-**Route Collection**: 21 routes organized across 5 modules
+**Route Collection**: the router currently serves **Home** and **Users** (`/home`, `/users`, `/users/new`, `/users/:id`, `/users/:id/edit`).
+`NavGraphService` also defines navigation methods for the screens below, but those routes are **not implemented yet** — they fall through to the `**` redirect to `/home`. The diagrams show the planned map.
 - **Home & Core** (8 routes): `/home`, `/calendar`, `/messages`, `/documents`, `/profile`, `/settings`, `/notifications`, `/help`
 - **Users Module** (4 routes): `/users`, `/users/:id`, `/users/new`, `/users/:id/edit`
 - **Projects Module** (3 routes): `/projects`, `/projects/new`, `/projects/archived`
@@ -429,8 +309,7 @@ For detailed architecture documentation, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 | Technology | Purpose |
 |------------|---------|
-| @ngx-translate | Runtime i18n with JSON translation files |
-| Custom TranslationService | Centralized translation wrapper |
+| Custom I18nService | Signal-based runtime i18n, translations in TypeScript |
 
 ### Testing
 
@@ -444,7 +323,6 @@ For detailed architecture documentation, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 | Technology | Purpose |
 |------------|---------|
-| ESLint | Linting with strict rules |
 | Prettier | Code formatting |
 | TypeScript Strict Mode | Maximum type safety |
 
@@ -538,7 +416,7 @@ arcana-angular/
 │   │   ├── TEST-IMPROVEMENT-SUMMARY.md
 │   │   └── README.md
 │   ├── compodoc/                  # API documentation (generated)
-│   ├── ARCHITECTURE-EVALUATION.md # Latest architecture evaluation (9.4/10)
+│   ├── ARCHITECTURE-EVALUATION.md # Historical self-evaluation (superseded by arch-qube)
 │   ├── DIAGRAMS.md                # Diagram generation guide
 │   ├── DIAGRAMS-GENERATED.md      # Diagram generation report
 │   ├── NG-BOOTSTRAP.md            # ng-bootstrap usage guide
@@ -699,47 +577,20 @@ npm run test:coverage
 
 #### Unit Test Statistics
 
-- **Total Tests**: 374
-- **Passing Tests**: 372 ✅
-- **Failing Tests**: 2 (minor fixes needed)
-- **Success Rate**: 99.5%
+Measured 2026-12-10 with `docker compose -f docker-compose.test.yml run test` (what CI runs):
 
-#### Coverage Metrics
-
-| Metric | Current | Target | Status |
-|--------|---------|--------|--------|
-| **Statements** | 48.08% | 60% → 75% → 90% | 🟡 Fair |
-| **Branches** | 38.42% | 50% → 70% → 85% | 🟠 Improving |
-| **Functions** | 29.76% | 40% → 60% → 80% | 🟠 Improving |
-| **Lines** | 47.76% | 60% → 75% → 90% | 🟡 Fair |
-
-#### Test Categories
-
-| Category | Count | Coverage | Files |
-|----------|-------|----------|-------|
-| Component Tests | 120 | 45% | Components & DOM |
-| Service Tests | 120 | 65% | Domain & Data services |
-| Repository Tests | 40 | 50% | Caching & persistence |
-| Mapper Tests | 30 | 95% | DTO transformations |
-| Cache Tests | 90 | 90% | LRU & Memory caching |
-| Interceptor Tests | 18 | 100% | Auth & Error handling |
-| ViewModel Tests | 10 | 25% | I/O/E patterns |
-
-#### Recently Added Test Files
-
-- [api.service.spec.ts](src/app/data/api/api.service.spec.ts) - 40 tests, comprehensive HTTP testing
-- [user.mapper.spec.ts](src/app/data/mappers/user.mapper.spec.ts) - 30 tests, 95% coverage
-- [cache.service.spec.ts](src/app/data/storage/cache.service.spec.ts) - 50 tests, LRU eviction
-- [memory-cache.service.spec.ts](src/app/data/storage/memory-cache.service.spec.ts) - 40 tests, FIFO cache
-- [sanitization.service.spec.ts](src/app/domain/services/sanitization.service.spec.ts) - 50 tests, 96% coverage
-- [error.interceptor.spec.ts](src/app/data/interceptors/error.interceptor.spec.ts) - 11 tests, 100% coverage
-- [auth.interceptor.spec.ts](src/app/data/interceptors/auth.interceptor.spec.ts) - 7 tests, 100% coverage
+| Metric | Value |
+|--------|-------|
+| Tests | 914 (all passing) |
+| Statements | 85.3% |
+| Branches | 71.93% |
+| Functions | 80.57% |
+| Lines | 85.24% |
 
 #### Test Reports
 
-- 📊 [**Coverage Dashboard**](docs/test-reports/coverage-dashboard.html) - Interactive HTML dashboard
-- 📄 [**Detailed Coverage Report**](docs/test-reports/COVERAGE-REPORT.md) - Full analysis & roadmap
-- 📈 [**Karma Coverage Report**](coverage/arcana-angular/index.html) - Line-by-line coverage (run `npm run test:coverage` first)
+- Karma coverage report: `coverage/` (run `npm run test:coverage` first)
+- Older snapshot reports in `docs/test-reports/` are historical and do not reflect current numbers.
 
 ### E2E Tests (Playwright)
 
@@ -764,13 +615,15 @@ npm run e2e:report
 
 #### E2E Test Suites
 
-| Suite | Tests | Coverage |
-|-------|-------|----------|
-| Home Page | 3 | 100% |
-| User Management | 7 | 85% |
-| User Form | 5 | 75% |
-| Accessibility | 7 | 80% |
-| **Total** | **22** | **85%** |
+Not run in CI — run locally.
+
+| Suite | Tests |
+|-------|-------|
+| Home Page | 3 |
+| User Management | 6 |
+| User Form | 5 |
+| Accessibility | 7 |
+| **Total** | **21** |
 
 #### Browser Coverage
 
@@ -833,7 +686,7 @@ Visit: `http://localhost:8080` after running `npm run docs:serve`
 
 - [README.md](README.md) - Project overview and quick start
 - [ARCHITECTURE.md](ARCHITECTURE.md) - Detailed architecture patterns
-- [docs/ARCHITECTURE-EVALUATION.md](docs/ARCHITECTURE-EVALUATION.md) - Latest evaluation (9.4/10)
+- [docs/ARCHITECTURE-EVALUATION.md](docs/ARCHITECTURE-EVALUATION.md) - Historical self-evaluation (superseded by arch-qube)
 - [SECURITY-IMPROVEMENTS.md](SECURITY-IMPROVEMENTS.md) - Security features
 - [docs/UDF-PATTERN-VERIFICATION.md](docs/UDF-PATTERN-VERIFICATION.md) - UDF compliance verification
 - [docs/TEST-REPORT.md](docs/TEST-REPORT.md) - Test coverage analysis
@@ -850,12 +703,12 @@ This application implements defense-in-depth security with multiple layers of pr
 
 #### 1. Content Security Policy (CSP)
 
-Strict CSP headers in [index.html](src/index.html):
+CSP `<meta>` tag in [index.html](src/index.html) (Experimental: no server headers ship with this repo; `frame-ancestors` is ignored by browsers when delivered via `<meta>`):
 
 ```html
 <meta http-equiv="Content-Security-Policy" content="
   default-src 'self';
-  script-src 'self' 'unsafe-inline' 'unsafe-eval';
+  script-src 'self';
   style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
   font-src 'self' https://cdn.jsdelivr.net data:;
   img-src 'self' https: data: blob:;
@@ -896,7 +749,9 @@ onInputChange(value: string): void {
 - **Auth Interceptor**: Auto-injects Bearer tokens, skips public endpoints
 - **Error Interceptor**: Centralized error handling, 401 auto-logout, analytics tracking
 
-#### 4. Additional Security Headers
+#### 4. Additional `<meta>` Headers
+
+> Browsers ignore `X-Frame-Options` in `<meta>`, and `X-XSS-Protection` is obsolete. These are placeholders until your web server sends real headers.
 
 ```html
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
@@ -909,16 +764,10 @@ For detailed security documentation, see [SECURITY-IMPROVEMENTS.md](SECURITY-IMP
 
 ### Security Checklist
 
-- ✅ CSP headers configured
-- ✅ Input sanitization on all user inputs
-- ✅ XSS protection enabled
-- ✅ Clickjacking protection (X-Frame-Options)
-- ✅ MIME sniffing prevention
-- ✅ HTTPS enforced (production)
-- ✅ Authentication tokens in HTTP-only cookies (recommended)
-- ✅ CSRF protection (via Angular's HttpClient)
-- ⚠️ Subresource Integrity (SRI) for CDN resources (recommended)
-- ⚠️ Rate limiting on backend APIs (backend responsibility)
+- ✅ CSP `<meta>` tag configured
+- ✅ Input sanitization in the user form ViewModel
+- ⚠️ Clickjacking protection, HTTPS, HSTS: must be configured on your web server (not included)
+- ⚠️ Tokens are kept in browser storage by `AuthService`; use HTTP-only cookies for production
 
 ---
 
@@ -928,17 +777,7 @@ For detailed security documentation, see [SECURITY-IMPROVEMENTS.md](SECURITY-IMP
 
 #### 1. Change Detection Strategy
 
-All components use `OnPush` change detection:
-
-```typescript
-@Component({
-  selector: 'app-user-list',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  // ...
-})
-```
-
-**Impact**: 40-60% reduction in change detection cycles
+The layout shell (header, sidebar, main layout) uses `ChangeDetectionStrategy.OnPush`; feature components use the default strategy.
 
 #### 2. Lazy Loading
 
@@ -952,47 +791,14 @@ Route-based code splitting:
 }
 ```
 
-**Impact**: Initial bundle size reduced by ~70%
-
-#### 3. Virtual Scrolling
-
-Efficient rendering of large lists (CDK Virtual Scroll):
-
-```html
-<cdk-virtual-scroll-viewport itemSize="50" class="viewport">
-  <div *cdkVirtualFor="let user of users()">
-    <!-- User item -->
-  </div>
-</cdk-virtual-scroll-viewport>
-```
-
-**Impact**: Handles 10,000+ items with 60 FPS
-
-#### 4. 4-Layer Caching
+#### 3. 4-Layer Caching
 
 - **Memory Cache**: ~1ms access time
 - **LRU Cache**: ~2ms access time
 - **IndexedDB**: ~10ms access time
 - **API**: ~200ms+ access time
 
-**Impact**: 95% cache hit rate = 20x faster data access
-
-#### 5. RxJS Optimizations
-
-- Proper subscription cleanup with `takeUntilDestroyed()`
-- ShareReplay for shared observables
-- Debouncing for search inputs
-- DistinctUntilChanged for signal updates
-
-### Performance Metrics
-
-| Metric | Target | Current |
-|--------|--------|---------|
-| First Contentful Paint (FCP) | < 1.8s | ~1.2s |
-| Largest Contentful Paint (LCP) | < 2.5s | ~1.8s |
-| Time to Interactive (TTI) | < 3.8s | ~2.5s |
-| Total Blocking Time (TBT) | < 200ms | ~150ms |
-| Cumulative Layout Shift (CLS) | < 0.1 | ~0.05 |
+> The access times above are order-of-magnitude design targets, not measurements. No Lighthouse/Web Vitals numbers are published because none are measured in CI.
 
 ---
 
@@ -1130,7 +936,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - [Angular CLI](https://github.com/angular/angular-cli) - Project scaffolding
 - [Dexie.js](https://dexie.org) - IndexedDB wrapper
-- [@ngx-translate](https://github.com/ngx-translate/core) - Internationalization
+- [Dexie.js](https://dexie.org) - IndexedDB wrapper
 
 ### Support
 
