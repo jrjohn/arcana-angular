@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.16](https://github.com/jrjohn/arcana-angular/compare/v1.5.15...v1.5.16) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** update angular-cli monorepo to v22.3.2 ([#212](https://github.com/jrjohn/arcana-angular/issues/212)) ([fb66496](https://github.com/jrjohn/arcana-angular/commit/fb66496d3cd211705adf82b6acbd8e5268475225))
+
 ## [1.5.15](https://github.com/jrjohn/arcana-angular/compare/v1.5.14...v1.5.15) (2026-12-16)
 
 
