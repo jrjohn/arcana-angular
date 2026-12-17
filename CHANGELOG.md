@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.17](https://github.com/jrjohn/arcana-angular/compare/v1.5.16...v1.5.17) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** update angular monorepo to v22.3.4 ([#214](https://github.com/jrjohn/arcana-angular/issues/214)) ([a5e42a3](https://github.com/jrjohn/arcana-angular/commit/a5e42a3a96dde248805fed5a18900f55965292ba))
+
 ## [1.5.16](https://github.com/jrjohn/arcana-angular/compare/v1.5.15...v1.5.16) (2026-12-17)
 
 
