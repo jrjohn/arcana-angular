@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.18](https://github.com/jrjohn/arcana-angular/compare/v1.5.17...v1.5.18) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @playwright/test to v1.66.1 ([#216](https://github.com/jrjohn/arcana-angular/issues/216)) ([d2d9b8b](https://github.com/jrjohn/arcana-angular/commit/d2d9b8beb86fae1391c1bc92de5e4bb3d3cb460d))
+
 ## [1.5.17](https://github.com/jrjohn/arcana-angular/compare/v1.5.16...v1.5.17) (2026-12-17)
 
 
