@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.20](https://github.com/jrjohn/arcana-angular/compare/v1.5.19...v1.5.20) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.7.7 ([#221](https://github.com/jrjohn/arcana-angular/issues/221)) ([10ebd26](https://github.com/jrjohn/arcana-angular/commit/10ebd26ec13c1e775adcab3fc5f44cd5ab4bcb94))
+
 ## [1.5.19](https://github.com/jrjohn/arcana-angular/compare/v1.5.18...v1.5.19) (2026-12-21)
 
 
