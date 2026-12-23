@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.21](https://github.com/jrjohn/arcana-angular/compare/v1.5.20...v1.5.21) (2026-12-23)
+
+
+### Bug Fixes
+
+* **ci:** push build-N tag to registry before long test/scan window ([#196](https://github.com/jrjohn/arcana-angular/issues/196)) ([3eb5786](https://github.com/jrjohn/arcana-angular/commit/3eb578630d63b5db3903324406db5cf12b63b462))
+
 ## [1.5.20](https://github.com/jrjohn/arcana-angular/compare/v1.5.19...v1.5.20) (2026-12-22)
 
 
