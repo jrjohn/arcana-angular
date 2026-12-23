@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.22](https://github.com/jrjohn/arcana-angular/compare/v1.5.21...v1.5.22) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @angular/cdk to v22.3.5 ([#225](https://github.com/jrjohn/arcana-angular/issues/225)) ([acf5a42](https://github.com/jrjohn/arcana-angular/commit/acf5a4297b6c7c86d2a4dc2061bfcaa77961e35d))
+
 ## [1.5.21](https://github.com/jrjohn/arcana-angular/compare/v1.5.20...v1.5.21) (2026-12-23)
 
 
