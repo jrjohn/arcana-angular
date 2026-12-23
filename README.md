@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Angular](.github/badges/angular-22-3-2-red-4c587d04.svg)
+![Angular](.github/badges/angular-22-3-4-red-8f8dbaf4.svg)
 ![TypeScript](.github/badges/typescript-6-0-3-blue-513125ef.svg)
 ![RxJS](.github/badges/rxjs-7-8-2-purple-43b047ea.svg)
 ![License](.github/badges/license-mit-green-14dede9c.svg)
