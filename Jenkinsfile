@@ -60,6 +60,10 @@ pipeline {
             steps {
                 sh "VERSION=${VERSION} docker compose -f docker-compose.ci.yml build"
                 sh "docker tag localhost:5000/arcana/${APP_NAME}:${VERSION} ${IMAGE_TAG}:build-${BUILD_NUMBER}"
+                // Push build tag to the registry now, before the long test/scan window,
+                // so it survives even if host GC reclaims the local image mid-run (mirrors
+                // arcana-cloud-springboot "Docker Compose Build").
+                sh "docker push ${IMAGE_TAG}:build-${BUILD_NUMBER}"
             }
         }
 
@@ -233,8 +237,13 @@ pipeline {
             // for tests but don't pollute the registry with PR tags.
             when { branch 'main' }
             steps {
+                // Derive the release tag from the registry-durable build-N image.
+                // The local :${VERSION} tag may have been reclaimed by host GC during
+                // the long build window (build-N is already pushed in Docker Compose
+                // Build), so pull build-N back, re-tag, and push the release tag.
+                sh "docker pull ${IMAGE_TAG}:build-${BUILD_NUMBER}"
+                sh "docker tag ${IMAGE_TAG}:build-${BUILD_NUMBER} ${IMAGE_TAG}:${VERSION}"
                 sh "docker push ${IMAGE_TAG}:${VERSION}"
-                sh "docker push ${IMAGE_TAG}:build-${BUILD_NUMBER}"
             }
         }
 
