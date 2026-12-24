@@ -110,40 +110,9 @@ export const appConfig: ApplicationConfig = {
 ## 🛡️ 2. Security Hardening (COMPLETED)
 
 ### Content Security Policy (CSP)
-**File:** `src/index.html`
+**File:** `deployment/nginx/default.conf`
 
-**Headers Added:**
-```html
-<!-- Prevent XSS Attacks -->
-<meta http-equiv="X-Content-Type-Options" content="nosniff">
-<meta http-equiv="X-Frame-Options" content="DENY">
-<meta http-equiv="X-XSS-Protection" content="1; mode=block">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-
-<!-- Content Security Policy -->
-<meta http-equiv="Content-Security-Policy" content="
-  default-src 'self';
-  script-src 'self' 'unsafe-inline' 'unsafe-eval';
-  style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
-  font-src 'self' https://cdn.jsdelivr.net data:;
-  img-src 'self' https: data: blob:;
-  connect-src 'self' https://reqres.in;
-  frame-ancestors 'none';
-  base-uri 'self';
-  form-action 'self';
-">
-```
-
-**Protection Against:**
-- ✅ **XSS (Cross-Site Scripting)** - Blocks inline scripts by default
-- ✅ **Clickjacking** - `X-Frame-Options: DENY` prevents iframing
-- ✅ **MIME sniffing** - `X-Content-Type-Options: nosniff`
-- ✅ **Unauthorized API calls** - `connect-src` whitelists reqres.in
-- ✅ **Form hijacking** - `form-action 'self'`
-
-**Notes:**
-- `unsafe-inline` & `unsafe-eval` needed for Angular during development
-- For production, consider nonce-based CSP for stricter security
+The policy and the related security headers are sent by the production web server on every response. The earlier `<meta>` tags in `src/index.html` were removed: browsers ignore `X-Frame-Options` and `frame-ancestors` there. Scripts have no `'unsafe-inline'` / `'unsafe-eval'`; styles still need `'unsafe-inline'`. Current values, known limits and the CI check: [README, Content Security Policy](README.md#1-content-security-policy-csp).
 
 ---
 
@@ -486,9 +455,8 @@ Approximately **300-400 additional tests** are required:
 
 ### Additional Security Hardening:
 
-1. **Strict CSP** (Remove `unsafe-inline`, `unsafe-eval`)
-   - Implement nonce-based CSP
-   - Use hash-based script loading
+1. **Strict CSP for styles** (remove `'unsafe-inline'` from `style-src`)
+   - Needs a per-response nonce and no `style=""` attributes in templates
 
 2. **Rate Limiting**
    - Add client-side request throttling
@@ -501,8 +469,6 @@ Approximately **300-400 additional tests** are required:
 
 4. **Security Headers (Server-Side)**
    - HSTS (Strict-Transport-Security)
-   - Permissions-Policy
-   - Cross-Origin headers
 
 ---
 
@@ -519,7 +485,7 @@ All new features are fully documented with:
 - `/src/app/data/interceptors/auth.interceptor.ts` - Auth interceptor
 - `/src/app/data/interceptors/error.interceptor.ts` - Error interceptor
 - `/src/app/domain/services/sanitization.service.ts` - Sanitization service
-- `/src/index.html` - CSP headers
+- `/deployment/nginx/default.conf` - CSP and security headers
 - `/src/app/app.config.ts` - Interceptor registration
 
 ---

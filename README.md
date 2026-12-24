@@ -103,7 +103,7 @@ Every item below is mapped to code and tests in [`docs/readme-claims.yaml`](docs
 
 ### 🔐 Security Hardening
 
-- **Content Security Policy (CSP)** (Experimental — a `<meta>` tag in `src/index.html` only; no server config ships with this repo and no CI test checks it. Browsers ignore `X-Frame-Options` / `frame-ancestors` in `<meta>`: set them as HTTP headers on your web server)
+- **Content Security Policy (CSP)**: sent as an HTTP header, with the related security headers, on every response of the production image, including error pages and static assets ([nginx config](deployment/nginx/default.conf)). Scripts have no `'unsafe-inline'` / `'unsafe-eval'`; styles do need `'unsafe-inline'`. CI starts the image and checks the headers and a browser run of the main pages
 - **Input Sanitization Service**: HTML/URL/email/filename sanitization and XSS pattern checks, used by the user form, see [sanitization.service.ts](src/app/domain/services/sanitization.service.ts)
 - **HTTP Interceptors**: auth interceptor adds the Bearer token; error interceptor centralizes errors and logs out on 401
 
@@ -119,7 +119,7 @@ Every item below is mapped to code and tests in [`docs/readme-claims.yaml`](docs
 ### 🧪 Testing & Quality
 
 - **914 Unit Tests** (Jasmine + Karma, 85.3% statement coverage — measured 2026-12-10 with `docker-compose.test.yml`, the same command CI runs)
-- **21 E2E Tests** (Playwright — run locally with `npm run e2e`; not part of CI): home, users, user form, accessibility suites
+- **21 E2E Tests** (Playwright — run locally with `npm run e2e`; not part of CI): home, users, user form, accessibility suites. A separate `e2e-production/` suite does run in CI, against the built image
 - **Code Quality Tools**: Prettier (config in `package.json`; no ESLint is configured), TypeScript strict mode, git hooks running `tools/arch-check.sh`
 
 ### 📱 Responsive Design & UI Components
@@ -206,7 +206,7 @@ Security is implemented through multiple layers:
 - **HTTP Interceptors**: Auth token injection and error handling
 - **Input Sanitization**: XSS prevention and format validation
 - **Defense in Depth**: Multiple validation checkpoints
-- **CSP Headers**: Browser-level protection against XSS
+- **CSP Headers**: Browser-level protection against XSS, sent by the production web server
 
 ### Navigation Flow (NavGraph Pattern)
 
@@ -393,7 +393,7 @@ arcana-angular/
 │   │   └── images/
 │   │
 │   ├── styles.scss                # Global styles
-│   └── index.html                 # Entry point with CSP headers
+│   └── index.html                 # Entry point
 │
 ├── docs/                          # Documentation
 │   ├── diagrams/                  # Generated PNG diagrams (4.3 MB, high-res)
@@ -431,6 +431,8 @@ arcana-angular/
 │   ├── tests/                     # E2E test specs (22 tests)
 │   └── README.md                  # E2E testing guide
 │
+├── e2e-production/                # Checks against the built image (run in CI)
+├── deployment/nginx/              # Production web server config
 ├── proxy.conf.json                # Development proxy config
 ├── tsconfig.json                  # TypeScript configuration (strict mode)
 ├── angular.json                   # Angular CLI configuration
@@ -615,7 +617,7 @@ npm run e2e:report
 
 #### E2E Test Suites
 
-Not run in CI — run locally.
+Not run in CI — run locally. (`e2e-production/` is separate and runs in CI: see [Content Security Policy](#1-content-security-policy-csp).)
 
 | Suite | Tests |
 |-------|-------|
@@ -703,20 +705,38 @@ This application implements defense-in-depth security with multiple layers of pr
 
 #### 1. Content Security Policy (CSP)
 
-CSP `<meta>` tag in [index.html](src/index.html) (Experimental: no server headers ship with this repo; `frame-ancestors` is ignored by browsers when delivered via `<meta>`):
+The production image (`Dockerfile.ci`) serves the app with [deployment/nginx/default.conf](deployment/nginx/default.conf), which adds these headers to every response, including 304, 4xx and static assets:
 
-```html
-<meta http-equiv="Content-Security-Policy" content="
+```text
+Content-Security-Policy:
   default-src 'self';
   script-src 'self';
   style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
   font-src 'self' https://cdn.jsdelivr.net data:;
   img-src 'self' https: data: blob:;
-  connect-src 'self' https://reqres.in;
+  connect-src 'self';
+  object-src 'none';
   frame-ancestors 'none';
   base-uri 'self';
-  form-action 'self';
-">
+  form-action 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), geolocation=(), microphone=()
+Cross-Origin-Opener-Policy: same-origin
+```
+
+**Exception for styles:** `style-src` allows `'unsafe-inline'`, because Angular adds component styles as `<style>` elements and writes template `style=""` attributes. The policy therefore does not stop injected CSS. `cdn.jsdelivr.net` is allowed for styles and fonts because `index.html` loads Bootstrap Icons from it, and `img-src` allows any `https:` host because a user's avatar can be any https URL.
+
+**Adapting it:** `connect-src 'self'` fits the app as shipped, which only calls `/api` on its own origin; add your API's origin if it is on another host.
+
+**Not covered:** there is no CSP `<meta>` tag, so `ng serve`, or a web server that does not use this config, sends no policy. HSTS is not sent, because the image serves plain HTTP; set it where you terminate TLS.
+
+`tools/production-image-check.sh` starts the built image and runs [e2e-production/](e2e-production/) against it: exact header values on 200, 304, 400, 404 and 405 responses, then the home, user list, detail, create and edit pages in Chromium with zero CSP violations. The `/api` answers in that run are test data. Jenkins runs it in the "Production Image Check" stage. To run it locally:
+
+```bash
+docker compose -f docker-compose.ci.yml build
+tools/production-image-check.sh
 ```
 
 #### 2. Input Sanitization
@@ -749,24 +769,13 @@ onInputChange(value: string): void {
 - **Auth Interceptor**: Auto-injects Bearer tokens, skips public endpoints
 - **Error Interceptor**: Centralized error handling, 401 auto-logout, analytics tracking
 
-#### 4. Additional `<meta>` Headers
-
-> Browsers ignore `X-Frame-Options` in `<meta>`, and `X-XSS-Protection` is obsolete. These are placeholders until your web server sends real headers.
-
-```html
-<meta http-equiv="X-Content-Type-Options" content="nosniff">
-<meta http-equiv="X-Frame-Options" content="DENY">
-<meta http-equiv="X-XSS-Protection" content="1; mode=block">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-```
-
 For detailed security documentation, see [SECURITY-IMPROVEMENTS.md](SECURITY-IMPROVEMENTS.md).
 
 ### Security Checklist
 
-- ✅ CSP `<meta>` tag configured
+- ✅ CSP, clickjacking (`frame-ancestors`, `X-Frame-Options`) and MIME-sniffing headers sent by the production image
 - ✅ Input sanitization in the user form ViewModel
-- ⚠️ Clickjacking protection, HTTPS, HSTS: must be configured on your web server (not included)
+- ⚠️ HTTPS and HSTS: must be configured where you terminate TLS (not included)
 - ⚠️ Tokens are kept in browser storage by `AuthService`; use HTTP-only cookies for production
 
 ---
@@ -983,31 +992,10 @@ npm run build
 sudo cp -r dist/arcana-angular/browser/* /var/www/arcana-angular/
 ```
 
-**Nginx configuration (`/etc/nginx/sites-available/arcana-angular`):**
+**Nginx configuration:** use [deployment/nginx/default.conf](deployment/nginx/default.conf), the same file the production image uses. It covers SPA routing, asset caching and the security headers. Copy it, then set `listen`, `server_name` and `root` (`/var/www/arcana-angular`) for your host, and replace the `/api/` block with a `proxy_pass` to your backend.
 
-```nginx
-server {
-    listen 80;
-    server_name your-domain.com;
-    root /var/www/arcana-angular;
-    index index.html;
-
-    # Support Angular SPA routing (History API)
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-
-    # Static asset caching
-    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2)$ {
-        expires 1y;
-        add_header Cache-Control "public, immutable";
-    }
-
-    # Security headers
-    add_header X-Frame-Options "DENY";
-    add_header X-Content-Type-Options "nosniff";
-    add_header X-XSS-Protection "1; mode=block";
-}
+```bash
+sudo cp deployment/nginx/default.conf /etc/nginx/sites-available/arcana-angular
 ```
 
 ```bash
@@ -1021,47 +1009,16 @@ sudo systemctl reload nginx
 
 ### Docker
 
-**Dockerfile (multi-stage build):**
-
-```dockerfile
-# ── Stage 1: Build ──────────────────────────────────────────
-FROM node:22-alpine AS builder
-
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-
-COPY . .
-RUN npm run build
-
-# ── Stage 2: Serve ──────────────────────────────────────────
-FROM nginx:alpine
-
-# Copy build output
-COPY --from=builder /app/dist/arcana-angular/browser /usr/share/nginx/html
-
-# Custom Nginx configuration (SPA routing support)
-RUN echo 'server { \
-    listen 80; \
-    root /usr/share/nginx/html; \
-    index index.html; \
-    location / { \
-        try_files $uri $uri/ /index.html; \
-    } \
-}' > /etc/nginx/conf.d/default.conf
-
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
-```
+[Dockerfile.ci](Dockerfile.ci) builds the app and serves it with [deployment/nginx/default.conf](deployment/nginx/default.conf) on port 8080 as a non-root user. The image contains no backend and answers `/api/` with 404: route `/api` to your backend in front of it (ingress or gateway), or put a `proxy_pass` in the config.
 
 **Build and run:**
 
 ```bash
 # Build the image
-docker build -t arcana-angular:latest .
+docker build -f Dockerfile.ci -t arcana-angular:latest .
 
 # Run the container
-docker run -d -p 8080:80 --name arcana-angular arcana-angular:latest
+docker run -d -p 8080:8080 --name arcana-angular arcana-angular:latest
 
 # Open in browser: http://localhost:8080
 ```
@@ -1073,11 +1030,13 @@ version: '3.8'
 
 services:
   arcana-angular:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile.ci
     image: arcana-angular:latest
     container_name: arcana-angular
     ports:
-      - "8080:80"
+      - "8080:8080"
     restart: unless-stopped
 ```
 
@@ -1119,7 +1078,7 @@ spec:
         - name: arcana-angular
           image: arcana-angular:latest
           ports:
-            - containerPort: 80
+            - containerPort: 8080
           resources:
             requests:
               memory: "64Mi"
@@ -1130,7 +1089,7 @@ spec:
           readinessProbe:
             httpGet:
               path: /
-              port: 80
+              port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
 
@@ -1145,7 +1104,7 @@ spec:
   ports:
     - protocol: TCP
       port: 80
-      targetPort: 80
+      targetPort: 8080
   type: LoadBalancer
 ```
 

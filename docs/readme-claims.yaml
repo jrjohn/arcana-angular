@@ -43,9 +43,14 @@ claims:
     tests:
       - src/app/data/mappers/user.mapper.spec.ts
   - id: csp
-    readme: "Content Security Policy (CSP)** (Experimental"
-    status: experimental
-    tests: []
+    readme: "Content Security Policy (CSP)"
+    wired:
+      - symbol: deployment/nginx/default.conf
+        from: Dockerfile.ci
+      - tools/production-image-check.sh
+    tests:
+      - e2e-production/security-headers.spec.ts
+      - e2e-production/csp-browser.spec.ts
   - id: sanitization
     readme: "Input Sanitization Service"
     wired:

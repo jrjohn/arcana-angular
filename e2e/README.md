@@ -292,3 +292,9 @@ use: {
 ---
 
 **Happy Testing!** 🎭
+
+## 🐳 Production image checks
+
+`e2e-production/` is a separate suite, run in CI by `tools/production-image-check.sh` against the
+built nginx image (`playwright.production.config.ts`). It checks the security headers and that the
+main pages run without Content-Security-Policy violations.
