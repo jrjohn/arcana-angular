@@ -670,7 +670,7 @@ npm run docs:json
 
 #### Documentation Coverage
 
-- **Overall Coverage**: 52%
+- **Overall Coverage**: 54% (measured 2026-12-26)
 - **Components**: 12 documented
 - **Services**: 24 documented
 - **Interfaces**: 29 documented
