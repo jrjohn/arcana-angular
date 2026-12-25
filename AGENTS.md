@@ -108,6 +108,7 @@ tools/arch-check.sh                                    # must print "arch-check:
 npm ci --legacy-peer-deps                              # same install as Dockerfile.ci / Dockerfile.test
 npx ng build --configuration=production                # Jenkins "Docker Compose Build" (Dockerfile.ci)
 npx ng test --watch=false --no-progress --browsers=ChromeHeadless --code-coverage   # Jenkins "Test Coverage"
+docker compose -f docker-compose.ci.yml build && tools/production-image-check.sh        # Jenkins "Production Image Check"; needed when src/index.html, Dockerfile.ci, deployment/nginx/ or a third-party URL changes
 ```
 
 There is no lint stage in the Jenkinsfile and no `lint` script; the production build (strict

@@ -92,6 +92,15 @@ pipeline {
             }
         }
 
+        stage("Production Image Check") {
+            // Blocking: starts the image built above and asserts its security headers on 200/304/4xx
+            // responses, then runs the main pages in Chromium with zero CSP violations. DinD-safe:
+            // no bind mounts or published ports; the tests come from the docker-compose.test.yml image.
+            steps {
+                sh "tools/production-image-check.sh ${IMAGE_TAG}:build-${BUILD_NUMBER}"
+            }
+        }
+
         stage("SonarQube Analysis") {
             // Blocking quality gate: build FAILS if the gate is not OK. Community Build
             // has no server->Jenkins webhook, so poll the compute-engine task named in
