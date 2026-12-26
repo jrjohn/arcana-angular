@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.6.0](https://github.com/jrjohn/arcana-angular/compare/v1.5.22...v1.6.0) (2026-12-25)
+
+
+### Features
+
+* **security:** send CSP and security headers from the production image, checked in CI ([#227](https://github.com/jrjohn/arcana-angular/issues/227)) ([6f1a56a](https://github.com/jrjohn/arcana-angular/commit/6f1a56a75b1af2a35c9eb3c5e93b76503def51ba))
+
+
+### Bug Fixes
+
+* **docs:** make npm run docs produce the API documentation ([#229](https://github.com/jrjohn/arcana-angular/issues/229)) ([10380c8](https://github.com/jrjohn/arcana-angular/commit/10380c882de2e2478b87ee8c93ef977b320b66e8))
+
 ## [1.5.22](https://github.com/jrjohn/arcana-angular/compare/v1.5.21...v1.5.22) (2026-12-23)
 
 
