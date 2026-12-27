@@ -118,7 +118,7 @@ Every item below is mapped to code and tests in [`docs/readme-claims.yaml`](docs
 
 ### 🧪 Testing & Quality
 
-- **956 Unit Tests** (Jasmine + Karma, 85.5% statement coverage — measured 2026-12-27 with `npm run test:coverage`)
+- **958 Unit Tests** (Jasmine + Karma, 85.7% statement coverage — measured 2026-12-28 with `npm run test:coverage`)
 - **21 E2E Tests** (Playwright — run locally with `npm run e2e`; not part of CI): home, users, user form, accessibility suites. A separate `e2e-production/` suite does run in CI, against the built image
 - **Code Quality Tools**: Prettier (config in `package.json`; no ESLint is configured), TypeScript strict mode, git hooks running `tools/arch-check.sh`
 
@@ -579,15 +579,15 @@ npm run test:coverage
 
 #### Unit Test Statistics
 
-Measured 2026-12-27 with `npm run test:coverage` (CI runs the same tests with `docker compose -f docker-compose.test.yml run test`):
+Measured 2026-12-28 with `npm run test:coverage` (CI runs the same tests with `docker compose -f docker-compose.test.yml run test`):
 
 | Metric | Value |
 |--------|-------|
-| Tests | 956 (all passing) |
-| Statements | 85.48% |
+| Tests | 958 (all passing) |
+| Statements | 85.73% |
 | Branches | 71.75% |
-| Functions | 80.99% |
-| Lines | 85.43% |
+| Functions | 81.48% |
+| Lines | 85.69% |
 
 #### Test Reports
 
