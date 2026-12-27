@@ -5,7 +5,6 @@ import { UserFormComponent } from './user-form.component';
 import { UserFormViewModel } from './user-form.view-model';
 import { UserService } from '../../../../domain/services/user.service';
 import { NavGraphService } from '../../../../domain/services/nav-graph.service';
-import { SanitizationService } from '../../../../domain/services/sanitization.service';
 import { User } from '../../../../domain/entities/user.model';
 import { AppError, ErrorCategory } from '../../../../domain/entities/app-error.model';
 
@@ -14,7 +13,6 @@ describe('UserFormComponent', () => {
   let fixture: ComponentFixture<UserFormComponent>;
   let mockUserService: jasmine.SpyObj<UserService>;
   let mockNavGraph: any;
-  let mockSanitizationService: jasmine.SpyObj<SanitizationService>;
   let mockActivatedRoute: any;
 
   const mockUser: User = {
@@ -40,9 +38,6 @@ describe('UserFormComponent', () => {
         toCreate: jasmine.createSpy('toCreate'),
       }
     };
-    mockSanitizationService = jasmine.createSpyObj('SanitizationService', [
-      'sanitizeInput', 'sanitizeEmail', 'sanitizeUrl', 'sanitizeUserInput'
-    ]);
     mockActivatedRoute = {
       snapshot: {
         paramMap: {
@@ -54,10 +49,6 @@ describe('UserFormComponent', () => {
     mockUserService.getUser.and.returnValue(of(mockUser));
     mockUserService.createUser.and.returnValue(of(mockUser));
     mockUserService.updateUser.and.returnValue(of(mockUser));
-    mockSanitizationService.sanitizeInput.and.callFake((v: string) => v);
-    mockSanitizationService.sanitizeEmail.and.callFake((v: string) => v);
-    mockSanitizationService.sanitizeUrl.and.callFake((v: string) => v);
-    mockSanitizationService.sanitizeUserInput.and.callFake((v: any) => v);
 
     await TestBed.configureTestingModule({
       imports: [UserFormComponent],
@@ -65,7 +56,6 @@ describe('UserFormComponent', () => {
         provideRouter([]),
         { provide: UserService, useValue: mockUserService },
         { provide: NavGraphService, useValue: mockNavGraph },
-        { provide: SanitizationService, useValue: mockSanitizationService },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ]
     }).compileComponents();
@@ -103,7 +93,6 @@ describe('UserFormComponent', () => {
         provideRouter([]),
         { provide: UserService, useValue: mockUserService },
         { provide: NavGraphService, useValue: mockNavGraph },
-        { provide: SanitizationService, useValue: mockSanitizationService },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ]
     }).compileComponents();

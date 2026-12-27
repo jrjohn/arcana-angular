@@ -58,6 +58,7 @@ claims:
     tests:
       - src/app/domain/services/sanitization.service.spec.ts
       - src/app/presentation/features/users/user-form/user-form.view-model.spec.ts
+      - src/app/presentation/features/users/user-form/user-form.save-path.spec.ts
   - id: interceptors
     readme: "HTTP Interceptors"
     wired:
@@ -101,6 +102,13 @@ claims:
       - ConfirmationDialogComponent
     tests:
       - src/app/presentation/shared/components/confirmation-dialog/confirmation-dialog.component.spec.ts
+  - id: text-cleaning
+    readme: "Text Cleaning"
+    wired:
+      - SanitizationService
+    tests:
+      - src/app/domain/services/sanitization.service.spec.ts
+      - src/app/presentation/features/users/user-form/user-form.save-path.spec.ts
   - id: sanitize-html
     readme: "HTML Sanitization"
     wired:

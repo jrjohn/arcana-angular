@@ -148,8 +148,8 @@ export class I18nService {
       'user.form.button.create': 'Create User',
       'user.form.button.update': 'Update User',
       'user.form.help.title': 'Field Requirements',
-      'user.form.help.name.length': 'First and last names must be at least 2 characters',
-      'user.form.help.name.characters': 'Names can only contain letters, spaces, hyphens, and apostrophes',
+      'user.form.help.name.length': 'First and last names must be at least 2 characters (1 is enough in Chinese, Japanese, or Korean)',
+      'user.form.help.name.characters': 'Names can only contain letters, spaces, hyphens, apostrophes, and periods',
       'user.form.help.email.format': 'Email must be a valid email address format',
       'user.form.help.avatar.optional': 'Avatar URL is optional but must be a valid URL if provided',
       'user.form.first.name': 'First Name',
@@ -163,11 +163,11 @@ export class I18nService {
       'user.form.error.first.name.required': 'First name is required',
       'user.form.error.first.name.min': 'First name must be at least 2 characters',
       'user.form.error.first.name.max': 'First name must not exceed 50 characters',
-      'user.form.error.first.name.pattern': 'First name can only contain letters, spaces, hyphens, and apostrophes',
+      'user.form.error.first.name.pattern': 'First name can only contain letters, spaces, hyphens, apostrophes, and periods',
       'user.form.error.last.name.required': 'Last name is required',
       'user.form.error.last.name.min': 'Last name must be at least 2 characters',
       'user.form.error.last.name.max': 'Last name must not exceed 50 characters',
-      'user.form.error.last.name.pattern': 'Last name can only contain letters, spaces, hyphens, and apostrophes',
+      'user.form.error.last.name.pattern': 'Last name can only contain letters, spaces, hyphens, apostrophes, and periods',
       'user.form.error.email.required': 'Email is required',
       'user.form.error.email.invalid': 'Please enter a valid email address',
       'user.form.error.avatar.invalid': 'Please enter a valid URL',
@@ -196,11 +196,11 @@ export class I18nService {
       'validation.first.name.required': 'First name is required',
       'validation.first.name.too.short': 'First name must be at least 2 characters',
       'validation.first.name.too.long': 'First name must not exceed 50 characters',
-      'validation.first.name.invalid.characters': 'First name can only contain letters, spaces, hyphens, and apostrophes',
+      'validation.first.name.invalid.characters': 'First name can only contain letters, spaces, hyphens, apostrophes, and periods',
       'validation.last.name.required': 'Last name is required',
       'validation.last.name.too.short': 'Last name must be at least 2 characters',
       'validation.last.name.too.long': 'Last name must not exceed 50 characters',
-      'validation.last.name.invalid.characters': 'Last name can only contain letters, spaces, hyphens, and apostrophes',
+      'validation.last.name.invalid.characters': 'Last name can only contain letters, spaces, hyphens, apostrophes, and periods',
       'validation.email.required': 'Email is required',
       'validation.email.too.long': 'Email must not exceed 100 characters',
       'validation.email.invalid': 'Please enter a valid email address',
@@ -341,8 +341,8 @@ export class I18nService {
       'user.form.button.create': '创建用户',
       'user.form.button.update': '更新用户',
       'user.form.help.title': '字段要求',
-      'user.form.help.name.length': '名字和姓氏至少需要2个字符',
-      'user.form.help.name.characters': '名字只能包含字母、空格、连字符和撇号',
+      'user.form.help.name.length': '名字和姓氏至少需要2个字符（中文、日文、韩文1个字即可）',
+      'user.form.help.name.characters': '名字只能包含文字、空格、连字符、撇号和句点',
       'user.form.help.email.format': '电子邮件必须是有效的电子邮件地址格式',
       'user.form.help.avatar.optional': '头像URL是可选的，但如果提供必须是有效的URL',
       'user.form.first.name': '名字',
@@ -356,11 +356,11 @@ export class I18nService {
       'user.form.error.first.name.required': '名字是必填项',
       'user.form.error.first.name.min': '名字至少需要2个字符',
       'user.form.error.first.name.max': '名字不能超过50个字符',
-      'user.form.error.first.name.pattern': '名字只能包含字母、空格、连字符和撇号',
+      'user.form.error.first.name.pattern': '名字只能包含文字、空格、连字符、撇号和句点',
       'user.form.error.last.name.required': '姓氏是必填项',
       'user.form.error.last.name.min': '姓氏至少需要2个字符',
       'user.form.error.last.name.max': '姓氏不能超过50个字符',
-      'user.form.error.last.name.pattern': '姓氏只能包含字母、空格、连字符和撇号',
+      'user.form.error.last.name.pattern': '姓氏只能包含文字、空格、连字符、撇号和句点',
       'user.form.error.email.required': '电子邮件是必填项',
       'user.form.error.email.invalid': '请输入有效的电子邮件地址',
       'user.form.error.avatar.invalid': '请输入有效的URL',
@@ -389,11 +389,11 @@ export class I18nService {
       'validation.first.name.required': '名字是必填项',
       'validation.first.name.too.short': '名字至少需要2个字符',
       'validation.first.name.too.long': '名字不能超过50个字符',
-      'validation.first.name.invalid.characters': '名字只能包含字母、空格、连字符和撇号',
+      'validation.first.name.invalid.characters': '名字只能包含文字、空格、连字符、撇号和句点',
       'validation.last.name.required': '姓氏是必填项',
       'validation.last.name.too.short': '姓氏至少需要2个字符',
       'validation.last.name.too.long': '姓氏不能超过50个字符',
-      'validation.last.name.invalid.characters': '姓氏只能包含字母、空格、连字符和撇号',
+      'validation.last.name.invalid.characters': '姓氏只能包含文字、空格、连字符、撇号和句点',
       'validation.email.required': '电子邮件是必填项',
       'validation.email.too.long': '电子邮件不能超过100个字符',
       'validation.email.invalid': '请输入有效的电子邮件地址',
@@ -489,11 +489,11 @@ export class I18nService {
     zhTW['validation.first.name.required'] = '名字是必填項';
     zhTW['validation.first.name.too.short'] = '名字至少需要2個字符';
     zhTW['validation.first.name.too.long'] = '名字不能超過50個字符';
-    zhTW['validation.first.name.invalid.characters'] = '名字只能包含字母、空格、連字符和撇號';
+    zhTW['validation.first.name.invalid.characters'] = '名字只能包含文字、空格、連字符、撇號和句點';
     zhTW['validation.last.name.required'] = '姓氏是必填項';
     zhTW['validation.last.name.too.short'] = '姓氏至少需要2個字符';
     zhTW['validation.last.name.too.long'] = '姓氏不能超過50個字符';
-    zhTW['validation.last.name.invalid.characters'] = '姓氏只能包含字母、空格、連字符和撇號';
+    zhTW['validation.last.name.invalid.characters'] = '姓氏只能包含文字、空格、連字符、撇號和句點';
     zhTW['validation.email.required'] = '電子郵件是必填項';
     zhTW['validation.email.too.long'] = '電子郵件不能超過100個字符';
     zhTW['validation.email.invalid'] = '請輸入有效的電子郵件地址';

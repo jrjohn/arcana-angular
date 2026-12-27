@@ -44,21 +44,13 @@ describe('SanitizationService', () => {
   });
 
   describe('sanitizeText', () => {
-    it('should escape HTML characters (tags are not stripped, they are escaped)', () => {
-      const input = '<script>alert("XSS")</script>Hello <b>World</b>';
-      const result = service.sanitizeText(input);
-      // sanitizeText uses replaceAll with string pattern (not regex), so tags are NOT stripped
-      // Instead all special chars are escaped
-      expect(result).toContain('&lt;script&gt;');
-      expect(result).toContain('alert(&quot;XSS&quot;)');
-      expect(result).toContain('Hello');
+    it('should keep every printable character as typed', () => {
+      const input = `O'Brien & <b>José</b> "王小明" / 100%`;
+      expect(service.sanitizeText(input)).toBe(input);
     });
 
-    it('should escape special HTML characters', () => {
-      const input = 'Test & < > " \' /';
-      const result = service.sanitizeText(input);
-      // All special characters are escaped by replaceAll (string-based, not regex)
-      expect(result).toBe('Test &amp; &lt; &gt; &quot; &#x27; &#x2F;');
+    it('should remove control characters but keep tabs and line breaks', () => {
+      expect(service.sanitizeText('a\u0000b\u0007c\u009Fd\te\r\nf')).toBe('abcd\te\r\nf');
     });
 
     it('should handle empty input', () => {
@@ -123,6 +115,12 @@ describe('SanitizationService', () => {
       expect(result).toBe('');
     });
 
+    it('should accept an apostrophe in the local part and a multi-part domain', () => {
+      expect(service.sanitizeEmail("conor.o'brien@mail.example.co.uk")).toBe(
+        "conor.o'brien@mail.example.co.uk"
+      );
+    });
+
     it('should handle empty input', () => {
       const result = service.sanitizeEmail('');
       expect(result).toBe('');
@@ -139,7 +137,6 @@ describe('SanitizationService', () => {
     it('should remove path traversal attempts', () => {
       const malicious = '../../../etc/passwd';
       const result = service.sanitizeFilename(malicious);
-      // After removing /\ and replacing non-alphanumeric chars with _
       // '../../../etc/passwd' -> '......etcpasswd' -> 'etcpasswd' (after removing leading dots)
       expect(result).toBe('etcpasswd');
     });
@@ -151,8 +148,6 @@ describe('SanitizationService', () => {
     });
 
     it('should strip path separators from filenames', () => {
-      // replaceAll uses string pattern not regex, so only literal path sep strings are removed
-      // The /regex/ for path separators DOES work (uses regex literal /[/\\]/g)
       const malicious = 'file/name\\with/slashes';
       const result = service.sanitizeFilename(malicious);
       expect(result).toBe('filenamewithslashes');
@@ -183,10 +178,9 @@ describe('SanitizationService', () => {
       expect(result.length).toBe(100);
     });
 
-    it('should remove HTML when allowHtml is false', () => {
-      const input = '<p>Hello</p>';
-      const result = service.sanitizeInput(input, { allowHtml: false });
-      expect(result).not.toContain('<p>');
+    it('should keep plain text as typed when allowHtml is false', () => {
+      const input = "<p>O'Brien</p>";
+      expect(service.sanitizeInput(input, { allowHtml: false })).toBe(input);
     });
 
     it('should sanitize HTML when allowHtml is true', () => {
@@ -253,18 +247,18 @@ describe('SanitizationService', () => {
   });
 
   describe('sanitizeUserInput', () => {
-    it('should sanitize all user fields', () => {
+    it('should keep names as typed, lowercase the email and keep a safe avatar URL', () => {
       const user = {
-        firstName: 'John!',   // ! is stripped by allowedChars filter
-        lastName: 'Doe123',   // digits are stripped by allowedChars filter
+        firstName: ' 小明 ',
+        lastName: "O'Brien",
         email: 'JOHN@EXAMPLE.COM',
         avatar: 'https://example.com/avatar.jpg'
       };
 
       const result = service.sanitizeUserInput(user);
 
-      expect(result.firstName).toBe('John');
-      expect(result.lastName).toBe('Doe');
+      expect(result.firstName).toBe('小明');
+      expect(result.lastName).toBe("O'Brien");
       expect(result.email).toBe('john@example.com');
       expect(result.avatar).toBe('https://example.com/avatar.jpg');
     });
@@ -283,7 +277,7 @@ describe('SanitizationService', () => {
       expect(result.firstName).toBe('John');
     });
 
-    it('should enforce max length on names', () => {
+    it('should not cut a long name (UserValidator reports it)', () => {
       const user = {
         firstName: 'A'.repeat(200),
         lastName: 'B'.repeat(200),
@@ -292,8 +286,8 @@ describe('SanitizationService', () => {
 
       const result = service.sanitizeUserInput(user);
 
-      expect(result.firstName.length).toBeLessThanOrEqual(100);
-      expect(result.lastName.length).toBeLessThanOrEqual(100);
+      expect(result.firstName).toBe(user.firstName);
+      expect(result.lastName).toBe(user.lastName);
     });
 
     it('should handle missing fields', () => {

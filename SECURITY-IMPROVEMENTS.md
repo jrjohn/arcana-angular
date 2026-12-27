@@ -122,7 +122,7 @@ The policy and the related security headers are sent by the production web serve
 **Features:**
 - ✅ HTML sanitization (removes dangerous scripts/iframes)
 - ✅ URL sanitization (prevents `javascript:` and malicious URLs)
-- ✅ Text sanitization (removes HTML tags, escapes special chars)
+- ✅ Text cleaning (removes control characters and outer spaces; everything else is kept as typed)
 - ✅ Email validation & sanitization
 - ✅ Filename sanitization (prevents path traversal)
 - ✅ SQL injection helpers (frontend validation)
@@ -137,13 +137,15 @@ The policy and the related security headers are sent by the production web serve
 sanitizeHtml('<script>alert("XSS")</script><p>Safe</p>')
 // → '<p>Safe</p>'
 
-// Text Sanitization (removes ALL HTML)
-sanitizeText('<b>Hello</b> & <script>alert(1)</script>')
-// → 'Hello &amp;'
+// Text cleaning (kept as typed; Angular escapes it on display)
+sanitizeText("  O'Brien ")
+// → "O'Brien"
 
 // Email Sanitization
-sanitizeEmail('USER@EXAMPLE.COM<script>alert(1)</script>')
+sanitizeEmail(' USER@EXAMPLE.COM ')
 // → 'user@example.com'
+sanitizeEmail('user@example.com<script>alert(1)</script>')
+// → '' (invalid)
 
 // URL Sanitization
 sanitizeUrl('javascript:alert("XSS")')
@@ -151,9 +153,10 @@ sanitizeUrl('javascript:alert("XSS")')
 
 // Filename Sanitization
 sanitizeFilename('../../../etc/passwd')
-// → 'passwd'
+// → 'etcpasswd'
 
 // User Input (with options)
+// allowedChars drops characters silently: not for names
 sanitizeInput('Hello123!@#', {
   allowHtml: false,
   maxLength: 100,
@@ -180,54 +183,13 @@ The service provides **multiple layers of sanitization**:
 **File:** `src/app/presentation/features/users/user-form/user-form.view-model.ts`
 
 **Applied To:**
-- ✅ First Name - Sanitized on input, max 100 chars, letters/spaces/hyphens only
-- ✅ Last Name - Sanitized on input, max 100 chars, letters/spaces/hyphens only
-- ✅ Email - Email-specific sanitization, lowercased, validated
-- ✅ Avatar URL - URL sanitization (blocks `javascript:` URLs)
-- ✅ **Final sanitization before submit** - Double-check before sending to API
+- ✅ First and last name - Validated while typing (letters of any script, spaces, hyphens, apostrophes, periods; at most 50 characters), stored as typed without outer spaces
+- ✅ Email - Validated while typing, trimmed and lowercased before saving
+- ✅ Avatar URL - URL sanitization (marks `javascript:` URLs as `unsafe:`)
 
-**Example:**
-```typescript
-private updateFirstName(value: string): void {
-  // Sanitize input to prevent XSS
-  const sanitized = this.sanitizationService.sanitizeInput(value, {
-    allowHtml: false,
-    maxLength: 100,
-    allowedChars: /a-zA-Z\s'-/
-  });
-  this.firstNameSignal.set(sanitized);
-  this.firstNameErrorSignal.set(UserValidator.validateFirstName(sanitized));
-}
+An unacceptable value is refused with a message; it is never rewritten. Earlier versions escaped and filtered names while they were typed, which changed `O'Brien` and removed non-Latin letters.
 
-private submit(): void {
-  // Final sanitization before submission (defense in depth)
-  const sanitizedData = this.sanitizationService.sanitizeUserInput({
-    firstName: this.firstNameSignal(),
-    lastName: this.lastNameSignal(),
-    email: this.emailSignal(),
-    avatar: this.avatarSignal() || undefined,
-  });
-
-  const userData = {
-    firstName: sanitizedData.firstName,
-    lastName: sanitizedData.lastName,
-    email: sanitizedData.email,
-    avatar: sanitizedData.avatar,
-  };
-
-  // Send sanitized data to API
-  const request$ = this.isEditModeSignal()
-    ? this.userService.updateUser(this.userIdSignal()!, userData)
-    : this.userService.createUser(userData);
-}
-```
-
-**Benefits:**
-- 🛡️ **XSS Prevention** - Malicious scripts removed before processing
-- ✅ **Data Validation** - Only allowed characters accepted
-- 🔒 **Defense in Depth** - Sanitization at input + submit
-- 🚫 **Path Traversal** - Filenames can't escape directories
-- 🌐 **URL Safety** - `javascript:` and `data:` URLs blocked
+**Output:** names are shown through Angular interpolation and property bindings, which escape them. `user-form.save-path.spec.ts` covers the whole path, including markup in a name.
 
 ---
 

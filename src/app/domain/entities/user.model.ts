@@ -93,6 +93,20 @@ export function mapUserToApi(user: CreateUserDto | UpdateUserDto): Partial<UserA
 }
 
 /**
+ * Letters of any script plus the marks real names use (O'Brien, Smith-Jones, Jr., 約翰·李).
+ * At least one letter; no digits and no other symbols.
+ */
+const NAME_PATTERN = /^(?=.*\p{L})[\p{L}\p{M}\s'’·.-]+$/u;
+
+/** Scripts in which a one-character name is normal (王, 이). */
+const SINGLE_CHARACTER_NAME_PATTERN =
+  /^[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]$/u;
+
+/** One rule for the form and for {@link SanitizationService.sanitizeEmail}, so they cannot disagree. */
+export const EMAIL_PATTERN =
+  /^[^\s@<>()[\]\\,;:"]+@[^\s@.<>()[\]\\,;:"]+(?:\.[^\s@.<>()[\]\\,;:"]+)+$/;
+
+/**
  * User validator class
  */
 export class UserValidator {
@@ -101,19 +115,7 @@ export class UserValidator {
    * Returns translation keys for errors
    */
   static validateFirstName(value: string): string | null {
-    if (!value || value.trim().length === 0) {
-      return 'validation.first.name.required';
-    }
-    if (value.length < 2) {
-      return 'validation.first.name.too.short';
-    }
-    if (value.length > 50) {
-      return 'validation.first.name.too.long';
-    }
-    if (!/^[a-zA-Z\s'-]+$/.test(value)) {
-      return 'validation.first.name.invalid.characters';
-    }
-    return null;
+    return this.validateName(value, 'first');
   }
 
   /**
@@ -121,17 +123,27 @@ export class UserValidator {
    * Returns translation keys for errors
    */
   static validateLastName(value: string): string | null {
-    if (!value || value.trim().length === 0) {
-      return 'validation.last.name.required';
+    return this.validateName(value, 'last');
+  }
+
+  /**
+   * Validates a person's name in any script.
+   * Length counts characters, not UTF-16 units; outer whitespace is not part of the name.
+   */
+  private static validateName(value: string, field: 'first' | 'last'): string | null {
+    const name = value?.trim() ?? '';
+    const length = Array.from(name).length;
+    if (length === 0) {
+      return `validation.${field}.name.required`;
     }
-    if (value.length < 2) {
-      return 'validation.last.name.too.short';
+    if (length < 2 && !SINGLE_CHARACTER_NAME_PATTERN.test(name)) {
+      return `validation.${field}.name.too.short`;
     }
-    if (value.length > 50) {
-      return 'validation.last.name.too.long';
+    if (length > 50) {
+      return `validation.${field}.name.too.long`;
     }
-    if (!/^[a-zA-Z\s'-]+$/.test(value)) {
-      return 'validation.last.name.invalid.characters';
+    if (!NAME_PATTERN.test(name)) {
+      return `validation.${field}.name.invalid.characters`;
     }
     return null;
   }
@@ -141,14 +153,14 @@ export class UserValidator {
    * Returns translation keys for errors
    */
   static validateEmail(value: string): string | null {
-    if (!value || value.trim().length === 0) {
+    const email = value?.trim() ?? '';
+    if (email.length === 0) {
       return 'validation.email.required';
     }
-    if (value.length > 100) {
+    if (email.length > 100) {
       return 'validation.email.too.long';
     }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(value)) {
+    if (!EMAIL_PATTERN.test(email)) {
       return 'validation.email.invalid';
     }
     return null;

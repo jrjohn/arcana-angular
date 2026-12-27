@@ -135,41 +135,28 @@ export class UserFormViewModel extends BaseViewModel {
   }
 
   /**
-   * Updates first name with validation and sanitization
+   * Updates first name with validation.
+   * The signal holds what was typed: rewriting it here would change the text under the cursor.
    */
   private updateFirstName(value: string): void {
-    // Sanitize input to prevent XSS
-    const sanitized = this.sanitizationService.sanitizeInput(value, {
-      allowHtml: false,
-      maxLength: 100,
-      allowedChars: /a-zA-Z\s'-/
-    });
-    this.firstNameSignal.set(sanitized);
-    this.firstNameErrorSignal.set(UserValidator.validateFirstName(sanitized));
+    this.firstNameSignal.set(value);
+    this.firstNameErrorSignal.set(UserValidator.validateFirstName(value));
   }
 
   /**
-   * Updates last name with validation and sanitization
+   * Updates last name with validation
    */
   private updateLastName(value: string): void {
-    // Sanitize input to prevent XSS
-    const sanitized = this.sanitizationService.sanitizeInput(value, {
-      allowHtml: false,
-      maxLength: 100,
-      allowedChars: /a-zA-Z\s'-/
-    });
-    this.lastNameSignal.set(sanitized);
-    this.lastNameErrorSignal.set(UserValidator.validateLastName(sanitized));
+    this.lastNameSignal.set(value);
+    this.lastNameErrorSignal.set(UserValidator.validateLastName(value));
   }
 
   /**
-   * Updates email with validation and sanitization
+   * Updates email with validation
    */
   private updateEmail(value: string): void {
-    // Sanitize email input
-    const sanitized = this.sanitizationService.sanitizeEmail(value);
-    this.emailSignal.set(sanitized);
-    this.emailErrorSignal.set(UserValidator.validateEmail(sanitized));
+    this.emailSignal.set(value);
+    this.emailErrorSignal.set(UserValidator.validateEmail(value));
   }
 
   /**
@@ -186,13 +173,14 @@ export class UserFormViewModel extends BaseViewModel {
    * Submits form (create or update)
    */
   private submit(): void {
+    this.validateLoadedFields();
     if (!this.output.isValid()) {
       return;
     }
 
     this.isSavingSignal.set(true);
 
-    // Final sanitization before submission (defense in depth)
+    // Trims and removes control characters; the text itself is saved as typed
     const sanitizedData = this.sanitizationService.sanitizeUserInput({
       firstName: this.firstNameSignal(),
       lastName: this.lastNameSignal(),
@@ -226,6 +214,18 @@ export class UserFormViewModel extends BaseViewModel {
         this.effect$.showError$.next(error);
       },
     });
+  }
+
+  /**
+   * Validates fields that came from the API rather than from the keyboard, so that a value
+   * the service would refuse is marked next to its field
+   */
+  private validateLoadedFields(): void {
+    if (this.isEditModeSignal()) {
+      this.firstNameErrorSignal.set(UserValidator.validateFirstName(this.firstNameSignal()));
+      this.lastNameErrorSignal.set(UserValidator.validateLastName(this.lastNameSignal()));
+      this.emailErrorSignal.set(UserValidator.validateEmail(this.emailSignal()));
+    }
   }
 
   /**
