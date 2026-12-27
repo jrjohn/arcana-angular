@@ -113,16 +113,15 @@ Template Re-render (OnPush)
 **Access Level**: Public (exposed via `input` object)
 **Characteristics**:
 - ✅ Pure functions (no side effects in action methods)
-- ✅ Validate and sanitize data before state mutation
+- ✅ Validate data on every state mutation
 - ✅ Can trigger domain services
 - ✅ Can emit effects
 
 **Example**:
 ```typescript
 private updateFirstName(value: string): void {
-  const sanitized = this.sanitizationService.sanitizeInput(value, {...});
-  this.firstNameSignal.set(sanitized);  // State mutation
-  this.firstNameErrorSignal.set(UserValidator.validateFirstName(sanitized));
+  this.firstNameSignal.set(value);  // State mutation, as typed
+  this.firstNameErrorSignal.set(UserValidator.validateFirstName(value));
 }
 ```
 
@@ -218,7 +217,7 @@ dispatch({ type: 'UPDATE_FIRST_NAME', payload: value })
 ```typescript
 // Signal-based UDF
 vm.input.updateFirstName(value)
-  → Action Method (validation + sanitization)
+  → Action Method (validation)
   → Signal.set() (state mutation)
   → Computed Signals auto-update
   → OnPush Change Detection
@@ -246,17 +245,11 @@ vm.input.updateFirstName(value)
 ### 2. Action Handler (INPUT)
 ```typescript
 private updateFirstName(value: string): void {
-  // Sanitize (defense in depth)
-  const sanitized = this.sanitizationService.sanitizeInput(value, {
-    allowHtml: false,
-    maxLength: 100,
-  });
-
-  // Update state (single source of truth)
-  this.firstNameSignal.set(sanitized);
+  // Update state (single source of truth) with the text as typed
+  this.firstNameSignal.set(value);
 
   // Validate and update error state
-  this.firstNameErrorSignal.set(UserValidator.validateFirstName(sanitized));
+  this.firstNameErrorSignal.set(UserValidator.validateFirstName(value));
 }
 ```
 

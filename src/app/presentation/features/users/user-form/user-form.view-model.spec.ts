@@ -3,7 +3,6 @@ import { of, throwError } from 'rxjs';
 import { UserFormViewModel } from './user-form.view-model';
 import { UserService } from '../../../../domain/services/user.service';
 import { NavGraphService } from '../../../../domain/services/nav-graph.service';
-import { SanitizationService } from '../../../../domain/services/sanitization.service';
 import { User } from '../../../../domain/entities/user.model';
 import { AppError, ErrorCategory } from '../../../../domain/entities/app-error.model';
 
@@ -11,7 +10,6 @@ describe('UserFormViewModel', () => {
   let viewModel: UserFormViewModel;
   let mockUserService: jasmine.SpyObj<UserService>;
   let mockNavGraph: any;
-  let mockSanitizationService: jasmine.SpyObj<SanitizationService>;
 
   const mockUser: User = {
     id: '1',
@@ -43,28 +41,11 @@ describe('UserFormViewModel', () => {
       },
     };
 
-    mockSanitizationService = jasmine.createSpyObj('SanitizationService', [
-      'sanitizeInput',
-      'sanitizeEmail',
-      'sanitizeUrl',
-      'sanitizeUserInput',
-    ]);
-    mockSanitizationService.sanitizeInput.and.callFake((v: string) => v);
-    mockSanitizationService.sanitizeEmail.and.callFake((v: string) => v.toLowerCase().trim());
-    mockSanitizationService.sanitizeUrl.and.callFake((v: string) => v);
-    mockSanitizationService.sanitizeUserInput.and.callFake((user: any) => ({
-      firstName: user.firstName || '',
-      lastName: user.lastName || '',
-      email: user.email || '',
-      avatar: user.avatar,
-    }));
-
     TestBed.configureTestingModule({
       providers: [
         UserFormViewModel,
         { provide: UserService, useValue: mockUserService },
         { provide: NavGraphService, useValue: mockNavGraph },
-        { provide: SanitizationService, useValue: mockSanitizationService },
       ],
     });
 
@@ -171,9 +152,16 @@ describe('UserFormViewModel', () => {
       expect(viewModel.output.firstName()).toBe('Jane');
     });
 
-    it('should call sanitizeInput', () => {
-      viewModel.input.updateFirstName('Jane');
-      expect(mockSanitizationService.sanitizeInput).toHaveBeenCalled();
+    it('should keep the text as typed, without an error for a valid name', () => {
+      viewModel.input.updateFirstName("O'Brien ");
+      expect(viewModel.output.firstName()).toBe("O'Brien ");
+      expect(viewModel.output.firstNameError()).toBeNull();
+    });
+
+    it('should report a name it cannot accept instead of changing it', () => {
+      viewModel.input.updateFirstName('J0hn');
+      expect(viewModel.output.firstName()).toBe('J0hn');
+      expect(viewModel.output.firstNameError()).toBe('validation.first.name.invalid.characters');
     });
   });
 
@@ -190,9 +178,10 @@ describe('UserFormViewModel', () => {
       expect(viewModel.output.email()).toContain('test@example.com');
     });
 
-    it('should call sanitizeEmail', () => {
-      viewModel.input.updateEmail('TEST@EXAMPLE.COM');
-      expect(mockSanitizationService.sanitizeEmail).toHaveBeenCalled();
+    it('should keep an unfinished address and report it', () => {
+      viewModel.input.updateEmail('test@example.');
+      expect(viewModel.output.email()).toBe('test@example.');
+      expect(viewModel.output.emailError()).toBe('validation.email.invalid');
     });
   });
 
@@ -223,6 +212,15 @@ describe('UserFormViewModel', () => {
     it('should call createUser when in create mode', () => {
       viewModel.input.submit();
       expect(mockUserService.createUser).toHaveBeenCalled();
+    });
+
+    it('should trim the names and lowercase the email it saves', () => {
+      viewModel.input.updateFirstName(' 小明 ');
+      viewModel.input.updateEmail(' John@Test.com ');
+      viewModel.input.submit();
+      expect(mockUserService.createUser).toHaveBeenCalledWith(
+        jasmine.objectContaining({ firstName: '小明', email: 'john@test.com' })
+      );
     });
 
     it('should emit userSaved$ on success', () => {

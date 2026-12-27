@@ -178,6 +178,27 @@ describe('UserValidator', () => {
       expect(UserValidator.validateFirstName("O'Brien")).toBeNull();
       expect(UserValidator.validateFirstName('Mary-Jane')).toBeNull();
     });
+
+    ['José', 'Jose\u0301', '小明', '王', '민준', 'Александр', 'D’Angelo', '約翰·李', 'J. R.'].forEach(name => {
+      it(`should accept ${name}`, () => {
+        expect(UserValidator.validateFirstName(name)).toBeNull();
+        expect(UserValidator.validateLastName(name)).toBeNull();
+      });
+    });
+
+    ['<b>John</b>', 'John@Smith', '--', "'''"].forEach(name => {
+      it(`should refuse ${name}`, () => {
+        expect(UserValidator.validateFirstName(name)).toBe('validation.first.name.invalid.characters');
+        expect(UserValidator.validateLastName(name)).toBe('validation.last.name.invalid.characters');
+      });
+    });
+
+    it('should count characters without outer spaces and not UTF-16 units', () => {
+      expect(UserValidator.validateFirstName(' A ')).toBe('validation.first.name.too.short');
+      expect(UserValidator.validateFirstName(`${'A'.repeat(50)} `)).toBeNull();
+      expect(UserValidator.validateFirstName('𠮷'.repeat(50))).toBeNull();
+      expect(UserValidator.validateFirstName('𠮷')).toBeNull();
+    });
   });
 
   describe('validateLastName', () => {
@@ -209,6 +230,16 @@ describe('UserValidator', () => {
 
     it('should return error for invalid email format', () => {
       expect(UserValidator.validateEmail('not-an-email')).toBe('validation.email.invalid');
+    });
+
+    it('should accept an apostrophe, outer spaces and a multi-part domain', () => {
+      expect(UserValidator.validateEmail(" conor.o'brien@mail.example.co.uk ")).toBeNull();
+    });
+
+    ['a@b', 'a@.com', 'a@b..com', 'a@b.com.', 'a b@c.com', '<i>a@b.com'].forEach(email => {
+      it(`should refuse ${email}`, () => {
+        expect(UserValidator.validateEmail(email)).toBe('validation.email.invalid');
+      });
     });
 
     it('should return error for email that is too long', () => {

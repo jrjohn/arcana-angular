@@ -1,5 +1,9 @@
 import { Injectable, SecurityContext } from '@angular/core';
 import { DomSanitizer, SafeHtml, SafeUrl, SafeResourceUrl } from '@angular/platform-browser';
+import { EMAIL_PATTERN } from '../entities/user.model';
+
+/** Control characters except tab, line feed and carriage return; none of them is visible. */
+const CONTROL_CHARACTERS = /(?![\t\n\r])\p{Cc}/gu;
 
 /**
  * Sanitization Service
@@ -8,7 +12,7 @@ import { DomSanitizer, SafeHtml, SafeUrl, SafeResourceUrl } from '@angular/platf
  * Features:
  * - HTML sanitization (removes dangerous scripts, iframes, etc.)
  * - URL sanitization (prevents javascript: and data: URLs)
- * - Text sanitization (removes/escapes HTML tags)
+ * - Text cleaning (removes control characters; text is stored as typed and escaped on display)
  * - Email validation and sanitization
  * - SQL injection prevention helpers
  *
@@ -73,34 +77,27 @@ export class SanitizationService {
   }
 
   /**
-   * Sanitize plain text input
-   * Removes all HTML tags and dangerous characters
+   * Clean plain text before it is stored or sent
+   * Removes invisible control characters and outer whitespace; every printable character,
+   * including & < > ' ", is kept as typed. Escaping belongs to the output: Angular escapes
+   * {{ interpolation }} and property bindings, so escaping here would change the stored value.
    *
    * @example
-   * sanitizeText('<script>alert("XSS")</script>Hello')
-   * // Returns: 'Hello'
+   * sanitizeText("  O'Brien ")
+   * // Returns: "O'Brien"
    */
   sanitizeText(text: string): string {
     if (!text) return '';
 
-    // Remove all HTML tags
-    let sanitized = text.replaceAll('<[^>]*>', '');
-
-    // Escape special HTML characters
-    sanitized = sanitized
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#x27;')
-      .replaceAll('/', '&#x2F;');
-
-    return sanitized.trim();
+    return text.replaceAll(CONTROL_CHARACTERS, '').trim();
   }
 
   /**
-   * Sanitize user input for forms
-   * Removes dangerous characters while preserving valid input
+   * Clean user input for forms
+   * Without options this is {@link sanitizeText}.
+   *
+   * `allowedChars` and `maxLength` drop what does not fit without telling the user. Do not use
+   * them for names or other text people care about: validate and show an error instead.
    *
    * @param input - User input string
    * @param options - Sanitization options
@@ -117,7 +114,7 @@ export class SanitizationService {
 
     let sanitized = input;
 
-    // Remove HTML if not allowed
+    // Plain text is kept as typed; only markup that will be rendered needs the HTML sanitizer
     if (!options.allowHtml) { // NOSONAR
       sanitized = this.sanitizeText(sanitized);
     } else {
@@ -142,19 +139,17 @@ export class SanitizationService {
    * Validates and sanitizes email input
    *
    * @example
-   * sanitizeEmail('user@example.com<script>alert(1)</script>')
+   * sanitizeEmail(' User@Example.com ')
    * // Returns: 'user@example.com'
+   * sanitizeEmail('user@example.com<script>alert(1)</script>')
+   * // Returns: ''
    */
   sanitizeEmail(email: string): string {
     if (!email) return '';
 
-    // Remove any HTML tags
-    let sanitized = this.sanitizeText(email);
-
-    // Extract email using regex
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (emailRegex.test(sanitized)) {
-      return sanitized.toLowerCase().trim();
+    const sanitized = this.sanitizeText(email);
+    if (EMAIL_PATTERN.test(sanitized)) {
+      return sanitized.toLowerCase();
     }
 
     // If doesn't match email pattern, return empty (invalid)
@@ -163,20 +158,17 @@ export class SanitizationService {
 
   /**
    * Sanitize filename
-   * Removes path traversal attempts and dangerous characters
+   * Removes path separators and leading dots
    *
    * @example
    * sanitizeFilename('../../../etc/passwd')
-   * // Returns: 'passwd'
+   * // Returns: 'etcpasswd'
    */
   sanitizeFilename(filename: string): string {
     if (!filename) return '';
 
     // Remove path separators
     let sanitized = filename.replaceAll(/[/\\]/g, '');
-
-    // Remove potentially dangerous characters
-    sanitized = sanitized.replaceAll('[^a-zA-Z0-9._-]', '_');
 
     // Remove leading dots (hidden files)
     sanitized = sanitized.replace(/^\.+/, '');
@@ -209,8 +201,8 @@ export class SanitizationService {
   }
 
   /**
-   * Validate and sanitize user object
-   * Applies sanitization to all user-provided fields
+   * Clean a user object before it is saved
+   * Names are kept as typed (see {@link sanitizeText}); UserValidator decides if they are valid
    * NOTE: Only sanitizes provided fields, does not modify structure
    */
   sanitizeUserInput(user: {
@@ -229,16 +221,8 @@ export class SanitizationService {
     return {
       // Preserve ID (never sanitize IDs as they're system-generated)
       ...(user.id && { id: user.id }),
-      firstName: this.sanitizeInput(user.firstName || '', {
-        allowHtml: false,
-        maxLength: 100,
-        allowedChars: /a-zA-Z\s'-/
-      }),
-      lastName: this.sanitizeInput(user.lastName || '', {
-        allowHtml: false,
-        maxLength: 100,
-        allowedChars: /a-zA-Z\s'-/
-      }),
+      firstName: this.sanitizeText(user.firstName || ''),
+      lastName: this.sanitizeText(user.lastName || ''),
       email: this.sanitizeEmail(user.email || ''),
       avatar: user.avatar ? this.sanitizeUrl(user.avatar) : undefined
     };

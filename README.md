@@ -104,7 +104,7 @@ Every item below is mapped to code and tests in [`docs/readme-claims.yaml`](docs
 ### 🔐 Security Hardening
 
 - **Content Security Policy (CSP)**: sent as an HTTP header, with the related security headers, on every response of the production image, including error pages and static assets ([nginx config](deployment/nginx/default.conf)). Scripts have no `'unsafe-inline'` / `'unsafe-eval'`; styles do need `'unsafe-inline'`. CI starts the image and checks the headers and a browser run of the main pages
-- **Input Sanitization Service**: HTML/URL/email/filename sanitization and XSS pattern checks, used by the user form, see [sanitization.service.ts](src/app/domain/services/sanitization.service.ts)
+- **Input Sanitization Service**: the user form uses it to clean text, email addresses and avatar URLs before saving; names are stored as typed (any script) and escaped by Angular when shown. HTML, filename and XSS pattern helpers are included but not used by the app, see [sanitization.service.ts](src/app/domain/services/sanitization.service.ts)
 - **HTTP Interceptors**: auth interceptor adds the Bearer token; error interceptor centralizes errors and logs out on 401
 
 ### 🚀 Performance Optimizations
@@ -118,7 +118,7 @@ Every item below is mapped to code and tests in [`docs/readme-claims.yaml`](docs
 
 ### 🧪 Testing & Quality
 
-- **914 Unit Tests** (Jasmine + Karma, 85.3% statement coverage — measured 2026-12-10 with `docker-compose.test.yml`, the same command CI runs)
+- **956 Unit Tests** (Jasmine + Karma, 85.5% statement coverage — measured 2026-12-27 with `npm run test:coverage`)
 - **21 E2E Tests** (Playwright — run locally with `npm run e2e`; not part of CI): home, users, user form, accessibility suites. A separate `e2e-production/` suite does run in CI, against the built image
 - **Code Quality Tools**: Prettier (config in `package.json`; no ESLint is configured), TypeScript strict mode, git hooks running `tools/arch-check.sh`
 
@@ -181,7 +181,7 @@ The data flow follows a clear sequence:
 **ViewModels follow a structured pattern**:
 - **INPUTS**: Action methods for state changes (updateFirstName, submit, cancel)
   - Entry point for ALL state mutations
-  - Validates and sanitizes data before updating state
+  - Validates data when updating state; the user form cleans it once, before saving
   - Pure, deterministic functions
 
 - **OUTPUTS**: Read-only reactive state using Angular Signals
@@ -204,7 +204,7 @@ The data flow follows a clear sequence:
 
 Security is implemented through multiple layers:
 - **HTTP Interceptors**: Auth token injection and error handling
-- **Input Sanitization**: XSS prevention and format validation
+- **Input Validation and Output Escaping**: the user form validates what is typed; Angular escapes it when it is shown
 - **Defense in Depth**: Multiple validation checkpoints
 - **CSP Headers**: Browser-level protection against XSS, sent by the production web server
 
@@ -554,7 +554,7 @@ ng generate interface domain/entities/my-model
 - **OnPush Change Detection**: All components use `ChangeDetectionStrategy.OnPush`
 - **Standalone Components**: No NgModules (use Angular 14+ standalone components)
 - **Clean Architecture**: Respect layer boundaries (Presentation → Domain → Data)
-- **Input Sanitization**: All user inputs must be sanitized using `SanitizationService`
+- **User Input**: Validate it and store it as typed (`SanitizationService.sanitizeText` only removes control characters and outer spaces); never HTML-escape or filter a value before saving it. Angular escapes on display. Use `sanitizeHtml` / `sanitizeUrl` only for markup and links that will be rendered
 - **Error Handling**: Use centralized error handling with `AppError` model
 - **i18n**: All user-facing strings must use translation keys
 
@@ -579,15 +579,15 @@ npm run test:coverage
 
 #### Unit Test Statistics
 
-Measured 2026-12-10 with `docker compose -f docker-compose.test.yml run test` (what CI runs):
+Measured 2026-12-27 with `npm run test:coverage` (CI runs the same tests with `docker compose -f docker-compose.test.yml run test`):
 
 | Metric | Value |
 |--------|-------|
-| Tests | 914 (all passing) |
-| Statements | 85.3% |
-| Branches | 71.93% |
-| Functions | 80.57% |
-| Lines | 85.24% |
+| Tests | 956 (all passing) |
+| Statements | 85.48% |
+| Branches | 71.75% |
+| Functions | 80.99% |
+| Lines | 85.43% |
 
 #### Test Reports
 
@@ -741,12 +741,15 @@ tools/production-image-check.sh
 
 #### 2. Input Sanitization
 
-Comprehensive sanitization via [SanitizationService](src/app/domain/services/sanitization.service.ts):
+Names and other plain text are validated, stored as typed and escaped by Angular when they are shown. `O'Brien` and `王小明` reach the API unchanged; a name containing markup is refused by the form, and one that comes from the API is shown as text and does not run ([user-form.save-path.spec.ts](src/app/presentation/features/users/user-form/user-form.save-path.spec.ts)).
 
+Helpers in [SanitizationService](src/app/domain/services/sanitization.service.ts); the user form uses the text, email and URL ones, the others are there for your own features:
+
+- **Text Cleaning**: Removes control characters and outer spaces, nothing else
 - **HTML Sanitization**: Removes `<script>`, `<iframe>`, event handlers
-- **URL Sanitization**: Blocks `javascript:`, `data:` URLs
-- **Email Validation**: Regex-based validation + sanitization
-- **Filename Sanitization**: Prevents path traversal (`../../../etc/passwd`)
+- **URL Sanitization**: Marks `javascript:` URLs as `unsafe:`
+- **Email Validation**: Same rule as the form validator; trims and lowercases
+- **Filename Sanitization**: Removes path separators and leading dots (`../../../etc/passwd` becomes `etcpasswd`)
 - **SQL Injection Prevention**: Removes quotes, semicolons, SQL comments
 - **XSS Detection**: Pattern-based XSS detection with validation
 
@@ -755,12 +758,14 @@ Comprehensive sanitization via [SanitizationService](src/app/domain/services/san
 constructor(private sanitizationService: SanitizationService) {}
 
 onInputChange(value: string): void {
-  const sanitized = this.sanitizationService.sanitizeInput(value, {
-    allowHtml: false,
-    maxLength: 100,
-    allowedChars: /a-zA-Z\s'-/
-  });
-  this.nameSignal.set(sanitized);
+  // Keep what was typed and tell the user when it is not acceptable
+  this.nameSignal.set(value);
+  this.nameErrorSignal.set(UserValidator.validateFirstName(value));
+}
+
+save(): void {
+  const name = this.sanitizationService.sanitizeText(this.nameSignal());
+  // ...
 }
 ```
 
@@ -774,7 +779,7 @@ For detailed security documentation, see [SECURITY-IMPROVEMENTS.md](SECURITY-IMP
 ### Security Checklist
 
 - ✅ CSP, clickjacking (`frame-ancestors`, `X-Frame-Options`) and MIME-sniffing headers sent by the production image
-- ✅ Input sanitization in the user form ViewModel
+- ✅ Input validation in the user form ViewModel, output escaping by Angular templates
 - ⚠️ HTTPS and HSTS: must be configured where you terminate TLS (not included)
 - ⚠️ Tokens are kept in browser storage by `AuthService`; use HTTP-only cookies for production
 
@@ -905,7 +910,7 @@ We welcome contributions! Please follow these guidelines:
 - [ ] Follows Clean Architecture layer separation
 - [ ] Uses Input/Output/Effect pattern for ViewModels
 - [ ] Components use OnPush change detection
-- [ ] All user inputs are sanitized
+- [ ] All user inputs are validated, stored as typed and escaped on display
 - [ ] Tests written and passing (coverage ≥ 80%)
 - [ ] No TypeScript `any` types
 - [ ] Translation keys added for user-facing text
