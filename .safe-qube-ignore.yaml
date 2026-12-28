@@ -1,0 +1,17 @@
+ignore:
+  - id: GHSA-42h4-gpjh-8xhf
+    path: package-lock.json
+    reason: >-
+      domutils 3.2.2 is only used by the documentation generator (@compodoc/compodoc -> cheerio 1.2.0,
+      a dev dependency) and only reads HTML made from our own source; it is not in the shipped app.
+      Forcing domutils 4.1 breaks cheerio 1.2.0 ("adapter.isTag is not a function"). On expiry, look
+      for a cheerio release that uses domutils 4.1 or later.
+    expires: 2027-03-31
+  - id: GHSA-67qx-9g9r-35qr
+    path: package-lock.json
+    reason: >-
+      domutils 3.2.2 is only used by the documentation generator (@compodoc/compodoc -> cheerio 1.2.0,
+      a dev dependency) and only reads HTML made from our own source; it is not in the shipped app.
+      Forcing domutils 4.1 breaks cheerio 1.2.0 ("adapter.isTag is not a function"). On expiry, look
+      for a cheerio release that uses domutils 4.1 or later.
+    expires: 2027-03-31
