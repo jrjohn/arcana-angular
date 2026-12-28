@@ -599,6 +599,9 @@ Measured 2026-12-28 with `npm run test:coverage` (CI runs the same tests with `d
 #### Running E2E Tests
 
 ```bash
+# Once: download the browsers (on Linux add --with-deps for their system libraries)
+npx playwright install
+
 # Run all E2E tests
 npm run e2e
 
@@ -1028,11 +1031,9 @@ docker run -d -p 8080:8080 --name arcana-angular arcana-angular:latest
 # Open in browser: http://localhost:8080
 ```
 
-**Docker Compose (`docker-compose.yml`):**
+**Docker Compose** (save this as `docker-compose.yml`; the repository has none):
 
 ```yaml
-version: '3.8'
-
 services:
   arcana-angular:
     build:
@@ -1046,7 +1047,7 @@ services:
 ```
 
 ```bash
-# Start services
+# Start services (after `docker rm -f arcana-angular`, if you ran the container above)
 docker compose up -d
 
 # View logs
