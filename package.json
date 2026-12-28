@@ -69,6 +69,7 @@
     "typescript": "~6.0.3"
   },
   "overrides": {
-    "i18next": "^27.0.0"
+    "i18next": "^27.0.0",
+    "parse5": "^8.1.1"
   }
 }
