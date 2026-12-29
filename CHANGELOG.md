@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.6.1](https://github.com/jrjohn/arcana-angular/compare/v1.6.0...v1.6.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** update build tools with published advisories ([6af07fb](https://github.com/jrjohn/arcana-angular/commit/6af07fbaea3befd833631d78ef9b79b782b9f5b3))
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.8.1 ([#233](https://github.com/jrjohn/arcana-angular/issues/233)) ([bc27f44](https://github.com/jrjohn/arcana-angular/commit/bc27f44bde38214aa12c539a2de8bca9deec06c2))
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.8.3 ([#235](https://github.com/jrjohn/arcana-angular/issues/235)) ([ef603a6](https://github.com/jrjohn/arcana-angular/commit/ef603a6d2c9e84fd1da053b686df18c5aff20804))
+* **deps:** update dependency jrjohn/arcana-arch-qube to v0.8.4 ([#238](https://github.com/jrjohn/arcana-angular/issues/238)) ([d3a572a](https://github.com/jrjohn/arcana-angular/commit/d3a572a3803e035c694f841952158a7524576914))
+* **users:** keep names and email addresses as typed in the user form ([#230](https://github.com/jrjohn/arcana-angular/issues/230)) ([6d25df7](https://github.com/jrjohn/arcana-angular/commit/6d25df719678a3598e68e9e9d6985fdcefaac67a))
+
 ## [1.6.0](https://github.com/jrjohn/arcana-angular/compare/v1.5.22...v1.6.0) (2026-12-25)
 
 
