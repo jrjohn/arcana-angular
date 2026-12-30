@@ -29,7 +29,7 @@ src/app/
 │
 ├── data/                           # Data Access Layer
 │   ├── api/
-│   │   └── api.service.ts          # HTTP client with retry logic
+│   │   └── api.service.ts          # HTTP client with timeout and error mapping
 │   ├── storage/
 │   │   └── cache.service.ts        # LRU in-memory cache
 │   └── repositories/
@@ -228,8 +228,8 @@ npm test
 - `DELETE /users/{id}` - Delete user
 
 ### API Features
-- ✅ Automatic retry (3 attempts)
-- ✅ 30-second timeout
+- ✅ Automatic retry of reads (network error, 502/503/504: up to 3 times, growing pause); writes are sent once
+- ✅ 30-second timeout, retries included
 - ✅ Comprehensive error mapping
 - ✅ Response caching
 

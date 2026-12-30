@@ -25,6 +25,13 @@ export interface AppError {
 }
 
 /**
+ * Tells an AppError from other values that can be thrown
+ */
+export function isAppError(error: unknown): error is AppError {
+  return typeof error === 'object' && error !== null && 'category' in error && 'userMessage' in error;
+}
+
+/**
  * Creates an AppError from an unknown error
  */
 export function createAppError(

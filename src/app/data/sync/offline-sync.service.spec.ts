@@ -1,10 +1,11 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { OfflineSyncService } from './offline-sync.service';
 import { NetworkStatusService } from '../../domain/services/network-status.service';
 import { IndexedDbService, PendingOperation } from '../storage/indexed-db.service';
 import { ApiService } from '../api/api.service';
 import { User } from '../../domain/entities/user.model';
+import { AppError, ErrorCategory, createAppError } from '../../domain/entities/app-error.model';
 
 describe('OfflineSyncService', () => {
   let service: OfflineSyncService;
@@ -41,6 +42,12 @@ describe('OfflineSyncService', () => {
     timestamp: new Date(),
     retryCount: 0,
     ...overrides,
+  });
+
+  /** The error ApiService gives for an HTTP status; undefined stands for a timeout */
+  const apiError = (status: number | undefined, category = ErrorCategory.NETWORK): AppError => ({
+    ...createAppError(new Error('failed'), category),
+    ...(status === undefined ? {} : { context: { status } }),
   });
 
   beforeEach(() => {
@@ -145,7 +152,7 @@ describe('OfflineSyncService', () => {
     it('should handle 404 on delete gracefully', async () => {
       const op = makePendingOp({ type: 'delete' });
       mockIndexedDb.getPendingOperations.and.returnValue(Promise.resolve([op]));
-      mockApiService.delete.and.returnValue(throwError(() => ({ status: 404 })));
+      mockApiService.delete.and.returnValue(throwError(() => apiError(404, ErrorCategory.NOT_FOUND)));
       await service.syncPendingOperations();
       expect(mockIndexedDb.deleteUser).toHaveBeenCalledWith('42');
       expect(mockIndexedDb.deletePendingOperation).toHaveBeenCalledWith(1);
@@ -166,5 +173,59 @@ describe('OfflineSyncService', () => {
       await service.syncPendingOperations();
       expect(mockIndexedDb.deletePendingOperation).toHaveBeenCalledWith(1);
     });
+  });
+
+  describe('when the server is not available', () => {
+    for (const status of [0, 429, 502, 503, 504, undefined]) {
+      it(`keeps an operation that fails with ${status ?? 'a timeout'}, however often`, fakeAsync(() => {
+        mockIndexedDb.getPendingOperations.and.resolveTo([makePendingOp({ retryCount: 3 })]);
+        mockApiService.put.and.returnValue(throwError(() => apiError(status)));
+
+        void service.syncPendingOperations();
+        tick(600000);
+
+        expect(mockApiService.put.calls.count()).toBeGreaterThan(3);
+        expect(mockIndexedDb.deletePendingOperation).not.toHaveBeenCalled();
+        expect(mockIndexedDb.incrementRetryCount).not.toHaveBeenCalled();
+        mockIndexedDb.getPendingOperations.and.resolveTo([]);
+        tick(300000);
+      }));
+    }
+
+    it('sends it after a pause, once the server is back', fakeAsync(() => {
+      mockIndexedDb.getPendingOperations.and.resolveTo([makePendingOp({ type: 'create' })]);
+      mockApiService.post.and.returnValue(throwError(() => apiError(503)));
+      void service.syncPendingOperations();
+      flushMicrotasks();
+
+      mockApiService.post.and.returnValue(of(mockApiResponse));
+      tick(29999);
+      expect(mockApiService.post).toHaveBeenCalledTimes(1);
+      tick(1);
+
+      expect(mockApiService.post).toHaveBeenCalledTimes(2);
+      expect(mockIndexedDb.deletePendingOperation).toHaveBeenCalledOnceWith(1);
+    }));
+
+    it('does not send later operations before the one that failed', fakeAsync(() => {
+      mockIndexedDb.getPendingOperations.and.resolveTo([
+        makePendingOp({ type: 'update' }),
+        makePendingOp({ id: 2, type: 'delete' }),
+      ]);
+      mockApiService.put.and.returnValue(throwError(() => apiError(503)));
+      void service.syncPendingOperations();
+      flushMicrotasks();
+
+      expect(mockApiService.delete).not.toHaveBeenCalled();
+      mockIndexedDb.getPendingOperations.and.resolveTo([]);
+      tick(30000);
+    }));
+  });
+
+  it('still gives up an operation that the server refuses', async () => {
+    mockIndexedDb.getPendingOperations.and.resolveTo([makePendingOp({ retryCount: 3 })]);
+    mockApiService.put.and.returnValue(throwError(() => apiError(400, ErrorCategory.VALIDATION)));
+    await service.syncPendingOperations();
+    expect(mockIndexedDb.deletePendingOperation).toHaveBeenCalledWith(1);
   });
 });

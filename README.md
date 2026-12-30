@@ -105,7 +105,7 @@ Every item below is mapped to code and tests in [`docs/readme-claims.yaml`](docs
 
 - **Content Security Policy (CSP)**: sent as an HTTP header, with the related security headers, on every response of the production image, including error pages and static assets ([nginx config](deployment/nginx/default.conf)). Scripts have no `'unsafe-inline'` / `'unsafe-eval'`; styles do need `'unsafe-inline'`. CI starts the image and checks the headers and a browser run of the main pages
 - **Input Sanitization Service**: the user form uses it to clean text, email addresses and avatar URLs before saving; names are stored as typed (any script) and escaped by Angular when shown. HTML, filename and XSS pattern helpers are included but not used by the app, see [sanitization.service.ts](src/app/domain/services/sanitization.service.ts)
-- **HTTP Interceptors**: auth interceptor adds the Bearer token; error interceptor centralizes errors and logs out on 401
+- **HTTP Interceptors**: auth interceptor adds the Bearer token; error interceptor centralizes errors and logs out on 401; retry interceptor repeats failed reads
 
 ### 🚀 Performance Optimizations
 
@@ -118,7 +118,7 @@ Every item below is mapped to code and tests in [`docs/readme-claims.yaml`](docs
 
 ### 🧪 Testing & Quality
 
-- **958 Unit Tests** (Jasmine + Karma, 85.7% statement coverage — measured 2026-12-28 with `npm run test:coverage`)
+- **992 Unit Tests** (Jasmine + Karma, 86.2% statement coverage — measured 2026-12-30 with `npm run test:coverage`)
 - **21 E2E Tests** (Playwright — run locally with `npm run e2e`; not part of CI): home, users, user form, accessibility suites. A separate `e2e-production/` suite does run in CI, against the built image
 - **Code Quality Tools**: Prettier (config in `package.json`; no ESLint is configured), TypeScript strict mode, git hooks running `tools/arch-check.sh`
 
@@ -203,7 +203,7 @@ The data flow follows a clear sequence:
 ![Security Architecture](docs/diagrams/05-security-architecture.png)
 
 Security is implemented through multiple layers:
-- **HTTP Interceptors**: Auth token injection and error handling
+- **HTTP Interceptors**: Auth token injection, error handling and retry of failed reads
 - **Input Validation and Output Escaping**: the user form validates what is typed; Angular escapes it when it is shown
 - **Defense in Depth**: Multiple validation checkpoints
 - **CSP Headers**: Browser-level protection against XSS, sent by the production web server
@@ -381,7 +381,8 @@ arcana-angular/
 │   │       │   └── user.mapper.ts
 │   │       ├── interceptors/      # HTTP interceptors
 │   │       │   ├── auth.interceptor.ts
-│   │       │   └── error.interceptor.ts
+│   │       │   ├── error.interceptor.ts
+│   │       │   └── retry.interceptor.ts
 │   │       └── storage/           # Local storage
 │   │           ├── indexed-db.service.ts
 │   │           └── lru-cache.service.ts
@@ -579,15 +580,15 @@ npm run test:coverage
 
 #### Unit Test Statistics
 
-Measured 2026-12-28 with `npm run test:coverage` (CI runs the same tests with `docker compose -f docker-compose.test.yml run test`):
+Measured 2026-12-30 with `npm run test:coverage` (CI runs the same tests with `docker compose -f docker-compose.test.yml run test`):
 
 | Metric | Value |
 |--------|-------|
-| Tests | 958 (all passing) |
-| Statements | 85.73% |
-| Branches | 71.75% |
-| Functions | 81.48% |
-| Lines | 85.69% |
+| Tests | 992 (all passing) |
+| Statements | 86.21% |
+| Branches | 73.22% |
+| Functions | 82.52% |
+| Lines | 86.16% |
 
 #### Test Reports
 
@@ -773,6 +774,7 @@ save(): void {
 
 - **Auth Interceptor**: Auto-injects Bearer tokens, skips public endpoints
 - **Error Interceptor**: Centralized error handling, 401 auto-logout, analytics tracking
+- **Retry Interceptor**: Repeats a GET after a network error or 502/503/504, up to 3 times with a pause of 1, 2 and 4 seconds; follows `Retry-After` up to 10 seconds, and repeats 429 only with that header. Writes are sent once
 
 For detailed security documentation, see [SECURITY-IMPROVEMENTS.md](SECURITY-IMPROVEMENTS.md).
 

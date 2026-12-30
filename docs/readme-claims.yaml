@@ -66,9 +66,12 @@ claims:
         from: src/app/app.config.ts
       - symbol: errorInterceptor
         from: src/app/app.config.ts
+      - symbol: retryInterceptor
+        from: src/app/app.config.ts
     tests:
       - src/app/data/interceptors/auth.interceptor.spec.ts
       - src/app/data/interceptors/error.interceptor.spec.ts
+      - src/app/data/interceptors/retry.interceptor.spec.ts
       - src/app/app.config.spec.ts
   - id: onpush-layout
     readme: "OnPush Change Detection** on the layout shell"
@@ -162,6 +165,13 @@ claims:
     tests:
       - src/app/data/interceptors/error.interceptor.spec.ts
       - src/app/app.config.spec.ts
+  - id: retry-interceptor-detail
+    readme: "Retry Interceptor**: Repeats a GET"
+    wired:
+      - symbol: retryInterceptor
+        from: src/app/app.config.ts
+    tests:
+      - src/app/data/interceptors/retry.interceptor.spec.ts
 non_features:
   - readme: "Every item below is mapped to code and tests"
     reason: 段落說明，不是功能
