@@ -17,6 +17,8 @@ export default defineConfig({
     ['junit', { outputFile: 'e2e-results/junit.xml' }],
     ['list']
   ],
+  /* The first page of a cold dev server takes longer than the default 5 seconds */
+  expect: { timeout: 10000 },
   use: {
     baseURL: 'http://localhost:4200',
     trace: 'on-first-retry',

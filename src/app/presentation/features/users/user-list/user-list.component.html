@@ -52,6 +52,7 @@
                 class="btn btn-outline-secondary"
                 type="button"
                 (click)="searchQuery = ''; onSearchChange('')"
+                [attr.aria-label]="'common.clear' | translate"
               >
                 <i class="bi bi-x-lg"></i>
               </button>
@@ -168,6 +169,7 @@
                       class="btn btn-sm btn-outline-primary"
                       (click)="vm.input.selectUser(user)"
                       ngbTooltip="View Details"
+                      aria-label="View Details"
                     >
                       <i class="bi bi-eye"></i>
                     </button>
@@ -176,6 +178,7 @@
                       class="btn btn-sm btn-outline-secondary"
                       (click)="onEditUser(user, $event)"
                       ngbTooltip="Edit User"
+                      aria-label="Edit User"
                     >
                       <i class="bi bi-pencil"></i>
                     </button>
@@ -184,6 +187,7 @@
                       class="btn btn-sm btn-outline-danger"
                       (click)="onDeleteUser(user, $event)"
                       ngbTooltip="Delete User"
+                      aria-label="Delete User"
                     >
                       <i class="bi bi-trash"></i>
                     </button>

@@ -1,87 +1,73 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, content, userTable, TOTAL_USERS } from './fixtures';
 
 test.describe('User Management', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    // Navigate to users page
-    await page.getByRole('link', { name: /users/i }).click();
-    await expect(page).toHaveURL(/.*users/);
+    // Navigate to users page with the quick link, which every screen size shows
+    await content(page).getByRole('link', { name: 'User Management' }).click();
+    await expect(page).toHaveURL(/\/users$/);
   });
 
   test('should load user list page', async ({ page }) => {
-    // Check page loaded
-    await expect(page.locator('h2')).toContainText(/users/i);
+    await expect(page.getByRole('heading', { level: 1, name: 'User Management' })).toBeVisible();
 
-    // Check user list is visible
-    const userList = page.locator('[data-testid="user-list"]').or(page.locator('.user-list')).or(page.locator('table')).first();
-    await expect(userList).toBeVisible({ timeout: 10000 });
+    await expect(userTable(page)).toBeVisible();
+    await expect(userTable(page).locator('tbody tr')).toHaveCount(10);
+    await expect(userTable(page).locator('tbody tr').first()).toContainText('Firsta Tester');
   });
 
   test('should display pagination controls', async ({ page }) => {
-    // Wait for data to load
-    await page.waitForSelector('[data-testid="user-list"],.user-list,table', { timeout: 10000 });
+    await expect(userTable(page)).toBeVisible();
 
-    // Check pagination exists
-    const pagination = page.locator('ngb-pagination').or(page.locator('[aria-label="pagination"]'));
-    await expect(pagination).toBeVisible();
+    await expect(page.locator('ngb-pagination')).toBeVisible();
+    await expect(page.getByText(`Showing 1 to 10 of ${TOTAL_USERS} users`)).toBeVisible();
   });
 
   test('should navigate through pages', async ({ page }) => {
-    // Wait for initial load
-    await page.waitForSelector('[data-testid="user-list"],.user-list,table', { timeout: 10000 });
+    await expect(userTable(page)).toBeVisible();
 
-    // Click next page if available
-    const nextButton = page.locator('button').filter({ hasText: /next/i }).or(
-      page.locator('[aria-label*="Next"]')
-    );
+    await page.locator('ngb-pagination').getByLabel('Next').click();
 
-    const isNextEnabled = await nextButton.isEnabled();
-    if (isNextEnabled) {
-      await nextButton.click();
-      // Wait for page to update
-      await page.waitForTimeout(1000);
-      await expect(page).toHaveURL(/.*page=2/);
-    }
+    // The app keeps the page number in the view, not in the address
+    await expect(page.getByText(`Showing 11 to ${TOTAL_USERS} of ${TOTAL_USERS} users`)).toBeVisible();
+    await expect(page.locator('ngb-pagination .page-item.active')).toContainText('2');
+    await expect(userTable(page).locator('tbody tr')).toHaveCount(TOTAL_USERS - 10);
+    await expect(userTable(page).locator('tbody tr').first()).toContainText('Firstk Tester');
   });
 
   test('should open user detail page', async ({ page }) => {
-    // Wait for user list to load
-    await page.waitForSelector('[data-testid="user-list"],.user-list,table', { timeout: 10000 });
+    await userTable(page).getByRole('button', { name: 'View Details' }).first().click();
 
-    // Click first user (view details button or user row)
-    const viewButton = page.locator('button, a').filter({ hasText: /view|detail/i }).first();
-    const isVisible = await viewButton.isVisible().catch(() => false);
-
-    if (isVisible) {
-      await viewButton.click();
-      // Should navigate to detail page
-      await expect(page).toHaveURL(/.*users\/\d+/);
-
-      // Check detail page loaded
-      await expect(page.locator('h2, h3')).toBeVisible();
-    }
+    await expect(page).toHaveURL(/\/users\/1$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'User Details' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Firsta Tester' })).toBeVisible();
   });
 
   test('should handle loading state', async ({ page }) => {
-    // Check loading spinner appears
-    const loadingSpinner = page.locator('[data-testid="loading"],.loading-spinner,.spinner');
-    // Loading may disappear quickly, so we just check the page becomes ready
-    await page.waitForLoadState('networkidle');
+    // Hold the answer back until the loading message has been seen
+    let release = (): void => undefined;
+    const held = new Promise<void>(resolve => (release = resolve));
+    await page.route('**/api/users**', async route => {
+      await held;
+      await route.fallback();
+    });
+    await page.goto('/users');
 
-    // Check content is visible after loading
-    const content = page.locator('[data-testid="user-list"],.user-list,table');
-    await expect(content).toBeVisible({ timeout: 10000 });
+    await expect(content(page).getByRole('status')).toBeVisible();
+    await expect(userTable(page)).toBeHidden();
+
+    release();
+    await expect(userTable(page)).toBeVisible();
+    await expect(content(page).getByRole('status')).toBeHidden();
   });
 
   test('should handle empty state gracefully', async ({ page }) => {
-    // Navigate to a page that might be empty (last page + 1)
-    await page.goto('/users?page=999');
+    await page.route('**/api/users**', route =>
+      route.fulfill({ json: { page: 1, per_page: 10, total: 0, total_pages: 0, data: [] } })
+    );
+    await page.goto('/users');
 
-    // Should show empty state or error message
-    const emptyMessage = page.locator('text=/no users|no data|not found/i');
-    const hasEmptyMessage = await emptyMessage.isVisible({ timeout: 5000 }).catch(() => false);
-
-    // Either shows empty message or redirects back
-    expect(hasEmptyMessage || await page.url().includes('users')).toBeTruthy();
+    await expect(content(page).getByRole('heading', { name: 'No users found' })).toBeVisible();
+    await expect(userTable(page)).toBeHidden();
   });
 });
