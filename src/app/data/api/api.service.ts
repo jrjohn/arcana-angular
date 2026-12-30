@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { Observable, throwError, timeout, retry, catchError } from 'rxjs';
-import { AppError, ErrorCategory, createAppError } from '../../domain/entities/app-error.model';
+import { Observable, throwError, timeout, catchError } from 'rxjs';
+import { AppError, ErrorCategory, createAppError, isAppError } from '../../domain/entities/app-error.model';
 
 /**
  * Request options for API calls
@@ -13,7 +13,8 @@ export interface RequestOptions {
 
 /**
  * API Service for HTTP communication
- * Handles all HTTP requests with error handling and retry logic
+ * Handles all HTTP requests with timeout and error handling. Failed reads are repeated by the
+ * retry interceptor, within the timeout; writes are sent once.
  */
 @Injectable({
   providedIn: 'root'
@@ -21,8 +22,6 @@ export interface RequestOptions {
 export class ApiService {
   private readonly baseUrl = '/api';  // Use proxy to avoid CORS
   private readonly defaultTimeout = 30000; // 30 seconds
-  private readonly maxRetries = 3;
-  private readonly retryDelay = 1000; // 1 second
 
   constructor(private readonly http: HttpClient) {}
 
@@ -43,7 +42,6 @@ export class ApiService {
     const mergedOptions = this.mergeOptions(options);
     return this.http.get<T>(url, { ...mergedOptions, responseType: 'json' as 'json' }).pipe( // NOSONAR
       timeout(this.defaultTimeout),
-      retry(this.maxRetries),
       catchError(error => this.handleError(error))
     );
   }
@@ -56,7 +54,6 @@ export class ApiService {
     const mergedOptions = this.mergeOptions(options);
     return this.http.post<T>(url, data, mergedOptions).pipe(
       timeout(this.defaultTimeout),
-      retry(this.maxRetries),
       catchError(error => this.handleError(error))
     );
   }
@@ -69,7 +66,6 @@ export class ApiService {
     const mergedOptions = this.mergeOptions(options);
     return this.http.put<T>(url, data, mergedOptions).pipe(
       timeout(this.defaultTimeout),
-      retry(this.maxRetries),
       catchError(error => this.handleError(error))
     );
   }
@@ -82,7 +78,6 @@ export class ApiService {
     const mergedOptions = this.mergeOptions(options);
     return this.http.delete<T>(url, mergedOptions).pipe(
       timeout(this.defaultTimeout),
-      retry(this.maxRetries),
       catchError(error => this.handleError(error))
     );
   }
@@ -99,6 +94,11 @@ export class ApiService {
    * Handles HTTP errors and converts to AppError
    */
   private handleError(error: unknown): Observable<never> {
+    // The error interceptor has already mapped, logged and tracked it
+    if (isAppError(error)) {
+      return throwError(() => error);
+    }
+
     let appError: AppError;
 
     if (error instanceof HttpErrorResponse) {
