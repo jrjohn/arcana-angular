@@ -620,7 +620,8 @@ npm run e2e:report
 
 #### E2E Test Suites
 
-Not run in CI — run locally. (`e2e-production/` is separate and runs in CI: see [Content Security Policy](#1-content-security-policy-csp).)
+Not run in CI — run locally. The home page and user management suites fail at the moment: they look for a link named
+"Users", which the home page now calls "User Management". (`e2e-production/` is separate and runs in CI: see [Content Security Policy](#1-content-security-policy-csp).)
 
 | Suite | Tests |
 |-------|-------|
