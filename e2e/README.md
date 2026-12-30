@@ -31,6 +31,15 @@ This directory contains end-to-end tests for the Arcana Angular application usin
 - ✅ Color contrast
 - ✅ Image alt text
 
+## 🗂 Test Data
+
+The app is real; the answers of `/api/users` are test data from `fixtures.ts`. The demo API behind
+`proxy.conf.json` allows 250 requests per day and IP address, and one run over all browsers needs
+more. Import `test` and `expect` from `./fixtures`, not from `@playwright/test`.
+
+Requests to other hosts (icon font, avatars) are aborted, so icons are missing in the screenshots.
+These suites do not check the connection to the demo API itself.
+
 ## 🚀 Running Tests
 
 ### Run all tests
@@ -81,7 +90,7 @@ Test results are stored in `e2e-results/`:
 ### Test Structure
 
 ```typescript
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test.describe('Feature Name', () => {
   test.beforeEach(async ({ page }) => {

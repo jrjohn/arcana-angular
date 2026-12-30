@@ -1,12 +1,11 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, content, userTable } from './fixtures';
 
 test.describe('Accessibility', () => {
   test('home page should be accessible', async ({ page }) => {
     await page.goto('/');
 
     // Check for proper heading hierarchy
-    const h1 = await page.locator('h1').count();
-    expect(h1).toBeGreaterThan(0);
+    await expect(page.locator('h1')).toHaveCount(1);
 
     // Check for lang attribute
     const htmlLang = await page.locator('html').getAttribute('lang');
@@ -21,64 +20,35 @@ test.describe('Accessibility', () => {
 
   test('user list should have proper table semantics', async ({ page }) => {
     await page.goto('/users');
-    await page.waitForSelector('[data-testid="user-list"],.user-list,table', { timeout: 10000 });
 
-    // If using table, check for proper structure
-    const tables = await page.locator('table').count();
-    if (tables > 0) {
-      const thead = await page.locator('thead').count();
-      const tbody = await page.locator('tbody').count();
-
-      expect(thead).toBeGreaterThan(0);
-      expect(tbody).toBeGreaterThan(0);
-    }
+    await expect(userTable(page)).toBeVisible();
+    // Small screens show each row as a card and hide the header row with CSS
+    await expect(userTable(page).locator('thead th')).toHaveText(['ID', 'Avatar', 'Name', 'Email', 'Actions']);
+    await expect(userTable(page).locator('tbody tr')).toHaveCount(10);
   });
 
   test('buttons should have accessible names', async ({ page }) => {
     await page.goto('/users');
-    await page.waitForLoadState('networkidle');
+    await expect(userTable(page)).toBeVisible();
 
-    // All buttons should have accessible text or aria-label
-    const buttons = await page.locator('button').all();
+    // All buttons should have accessible text or aria-label; the character of an icon font is no name
+    const buttons = await page.locator('button:visible').all();
+    expect(buttons.length).toBeGreaterThan(0);
 
-    for (const button of buttons.slice(0, 5)) { // Check first 5 buttons
-      const text = await button.textContent();
-      const ariaLabel = await button.getAttribute('aria-label');
-      const title = await button.getAttribute('title');
-
-      const hasAccessibleName = text?.trim() || ariaLabel || title;
-      expect(hasAccessibleName).toBeTruthy();
+    for (const button of buttons) {
+      await expect(button).toHaveAccessibleName(/\p{L}/u);
     }
   });
 
   test('form inputs should have labels', async ({ page }) => {
-    await page.goto('/users');
+    await page.goto('/users/new');
 
-    const addButton = page.locator('button, a').filter({ hasText: /add|create|new user/i }).first();
-    const isVisible = await addButton.isVisible({ timeout: 3000 }).catch(() => false);
+    const inputs = content(page).locator('input');
+    await expect(inputs).toHaveCount(4);
 
-    if (isVisible) {
-      await addButton.click();
-
-      // Check form inputs have labels
-      const inputs = await page.locator('input[type="text"], input[type="email"]').all();
-
-      for (const input of inputs) {
-        const id = await input.getAttribute('id');
-        const name = await input.getAttribute('name');
-        const ariaLabel = await input.getAttribute('aria-label');
-
-        // Either has id with matching label, or aria-label
-        let hasLabel = false;
-
-        if (id) {
-          const label = await page.locator(`label[for="${id}"]`).count();
-          hasLabel = label > 0;
-        }
-
-        hasLabel = hasLabel || !!ariaLabel || !!name;
-        expect(hasLabel).toBeTruthy();
-      }
+    for (const input of await inputs.all()) {
+      const id = await input.getAttribute('id');
+      await expect(page.locator(`label[for="${id}"]`)).toBeVisible();
     }
   });
 
