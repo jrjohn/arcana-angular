@@ -170,11 +170,8 @@ describe('ApiService', () => {
         }
       });
 
-      // Service will retry 3 times, so expect 4 requests total
-      for (let i = 0; i < 4; i++) {
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Network error', { status: 0, statusText: 'Unknown Error' });
-      }
+      const req = httpMock.expectOne('/api/test');
+      req.flush('Network error', { status: 0, statusText: 'Unknown Error' });
     });
 
     it('should handle 400 Bad Request', (done) => {
@@ -187,10 +184,8 @@ describe('ApiService', () => {
         }
       });
 
-      for (let i = 0; i < 4; i++) {
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Bad request', { status: 400, statusText: 'Bad Request' });
-      }
+      const req = httpMock.expectOne('/api/test');
+      req.flush('Bad request', { status: 400, statusText: 'Bad Request' });
     });
 
     it('should handle 401 Unauthorized', (done) => {
@@ -203,10 +198,8 @@ describe('ApiService', () => {
         }
       });
 
-      for (let i = 0; i < 4; i++) {
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
-      }
+      const req = httpMock.expectOne('/api/test');
+      req.flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
     });
 
     it('should handle 403 Forbidden', (done) => {
@@ -219,10 +212,8 @@ describe('ApiService', () => {
         }
       });
 
-      for (let i = 0; i < 4; i++) {
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Forbidden', { status: 403, statusText: 'Forbidden' });
-      }
+      const req = httpMock.expectOne('/api/test');
+      req.flush('Forbidden', { status: 403, statusText: 'Forbidden' });
     });
 
     it('should handle 404 Not Found', (done) => {
@@ -235,10 +226,8 @@ describe('ApiService', () => {
         }
       });
 
-      for (let i = 0; i < 4; i++) {
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Not found', { status: 404, statusText: 'Not Found' });
-      }
+      const req = httpMock.expectOne('/api/test');
+      req.flush('Not found', { status: 404, statusText: 'Not Found' });
     });
 
     it('should handle 500 Internal Server Error', (done) => {
@@ -251,10 +240,8 @@ describe('ApiService', () => {
         }
       });
 
-      for (let i = 0; i < 4; i++) {
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Server error', { status: 500, statusText: 'Internal Server Error' });
-      }
+      const req = httpMock.expectOne('/api/test');
+      req.flush('Server error', { status: 500, statusText: 'Internal Server Error' });
     });
 
     it('should handle 502 Bad Gateway', (done) => {
@@ -267,10 +254,8 @@ describe('ApiService', () => {
         }
       });
 
-      for (let i = 0; i < 4; i++) {
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Bad gateway', { status: 502, statusText: 'Bad Gateway' });
-      }
+      const req = httpMock.expectOne('/api/test');
+      req.flush('Bad gateway', { status: 502, statusText: 'Bad Gateway' });
     });
 
     it('should handle 503 Service Unavailable', (done) => {
@@ -283,10 +268,8 @@ describe('ApiService', () => {
         }
       });
 
-      for (let i = 0; i < 4; i++) {
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Service unavailable', { status: 503, statusText: 'Service Unavailable' });
-      }
+      const req = httpMock.expectOne('/api/test');
+      req.flush('Service unavailable', { status: 503, statusText: 'Service Unavailable' });
     });
 
     it('should handle 504 Gateway Timeout', (done) => {
@@ -299,10 +282,8 @@ describe('ApiService', () => {
         }
       });
 
-      for (let i = 0; i < 4; i++) {
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Gateway timeout', { status: 504, statusText: 'Gateway Timeout' });
-      }
+      const req = httpMock.expectOne('/api/test');
+      req.flush('Gateway timeout', { status: 504, statusText: 'Gateway Timeout' });
     });
 
     it('should handle unknown HTTP status', (done) => {
@@ -315,10 +296,8 @@ describe('ApiService', () => {
         }
       });
 
-      for (let i = 0; i < 4; i++) {
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Unknown error', { status: 999, statusText: 'Unknown' });
-      }
+      const req = httpMock.expectOne('/api/test');
+      req.flush('Unknown error', { status: 999, statusText: 'Unknown' });
     });
 
     it('should include error context', (done) => {
@@ -332,10 +311,8 @@ describe('ApiService', () => {
         }
       });
 
-      for (let i = 0; i < 4; i++) {
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Not found', { status: 404, statusText: 'Not Found' });
-      }
+      const req = httpMock.expectOne('/api/test');
+      req.flush('Not found', { status: 404, statusText: 'Not Found' });
     });
 
     it('should include timestamp', (done) => {
@@ -351,10 +328,8 @@ describe('ApiService', () => {
         }
       });
 
-      for (let i = 0; i < 4; i++) {
-        const req = httpMock.expectOne('/api/test');
-        req.flush('Error', { status: 500, statusText: 'Error' });
-      }
+      const req = httpMock.expectOne('/api/test');
+      req.flush('Error', { status: 500, statusText: 'Error' });
     });
   });
 

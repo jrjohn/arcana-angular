@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test.describe('Home Page', () => {
   test('should display the home page', async ({ page }) => {
@@ -12,13 +12,19 @@ test.describe('Home Page', () => {
     await expect(heading).toBeVisible();
   });
 
-  test('should have navigation menu', async ({ page }) => {
+  test('should have navigation menu', async ({ page, isMobile }) => {
     await page.goto('/');
 
-    // Check navigation links exist
-    const usersLink = page.getByRole('link', { name: /users/i });
-    await expect(usersLink).toBeVisible();
-    await expect(usersLink).toBeEnabled();
+    // On small screens the menu is closed until it is asked for
+    const usersLink = page.getByRole('navigation').getByRole('link', { name: 'User Management' });
+    if (isMobile) {
+      await expect(usersLink).not.toBeInViewport();
+      await page.getByRole('button', { name: 'Toggle sidebar' }).click();
+    }
+
+    await expect(usersLink).toBeInViewport();
+    await usersLink.click();
+    await expect(page).toHaveURL(/\/users$/);
   });
 
   test('should be responsive', async ({ page }) => {

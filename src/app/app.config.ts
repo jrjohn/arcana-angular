@@ -9,6 +9,7 @@ import { AnalyticsService } from './domain/services/analytics.service';
 import { PreloadAllModulesStrategy } from './core/strategies/preload-all-modules.strategy';
 import { authInterceptor } from './data/interceptors/auth.interceptor';
 import { errorInterceptor } from './data/interceptors/error.interceptor';
+import { retryInterceptor } from './data/interceptors/retry.interceptor';
 
 // ── DAO layer ─────────────────────────────────────────────────────────────────
 import { USER_DAO_TOKEN } from './dao/index';
@@ -49,7 +50,8 @@ export const appConfig: ApplicationConfig = {
     provideAnimations(),
     provideHttpClient(
       withFetch(),
-      withInterceptors([authInterceptor, errorInterceptor])
+      // retryInterceptor last: it needs the HTTP status, which errorInterceptor replaces
+      withInterceptors([authInterceptor, errorInterceptor, retryInterceptor])
     ),
     {
       provide: APP_INITIALIZER,
