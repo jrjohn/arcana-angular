@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.2](https://github.com/jrjohn/arcana-angular/compare/v1.6.1...v1.6.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** update dependency @angular/cdk to v22.3.6 ([#241](https://github.com/jrjohn/arcana-angular/issues/241)) ([48a22a4](https://github.com/jrjohn/arcana-angular/commit/48a22a43b6af97600b0428af9d5aeab430aad22f))
+* repeat failed reads only, keep queued changes while the server is away ([#240](https://github.com/jrjohn/arcana-angular/issues/240)) ([c6ef346](https://github.com/jrjohn/arcana-angular/commit/c6ef3460ad82c6c60b11c8456b590e12b5c0595b))
+
 ## [1.6.1](https://github.com/jrjohn/arcana-angular/compare/v1.6.0...v1.6.1) (2026-12-29)
 
 
