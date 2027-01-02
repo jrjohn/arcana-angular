@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.3](https://github.com/jrjohn/arcana-angular/compare/v1.6.2...v1.6.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* clear the session on sign-out ([#245](https://github.com/jrjohn/arcana-angular/issues/245)) ([b4e8141](https://github.com/jrjohn/arcana-angular/commit/b4e81414d41f74fe6f4e5c84a52153189c30a77a))
+
 ## [1.6.2](https://github.com/jrjohn/arcana-angular/compare/v1.6.1...v1.6.2) (2026-12-30)
 
 
