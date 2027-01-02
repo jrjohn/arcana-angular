@@ -1,7 +1,6 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
-import { Router } from '@angular/router';
 import { AuthService } from '../../domain/services/auth.service';
 import { AnalyticsService } from '../../domain/services/analytics.service';
 import { createAppError, ErrorCategory, AppError } from '../../domain/entities/app-error.model';
@@ -20,7 +19,6 @@ import { createAppError, ErrorCategory, AppError } from '../../domain/entities/a
  * @see https://angular.io/api/common/http/HttpInterceptorFn
  */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
-  const router = inject(Router);
   const authService = inject(AuthService);
   const analytics = inject(AnalyticsService);
 
@@ -50,10 +48,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             break;
 
           case 401:
-            // Unauthorized - auto logout and redirect to login
+            // Unauthorized - logout() also leaves the page
             console.warn('[ErrorInterceptor] Unauthorized request - logging out');
             authService.logout();
-            router.navigate(['/login']);
             appError = createAppError(
               new Error('Authentication required'),
               ErrorCategory.AUTHENTICATION,

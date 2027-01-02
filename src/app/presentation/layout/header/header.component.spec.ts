@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HeaderComponent } from './header.component';
+import { Router } from '@angular/router';
+import { AuthService } from '../../../domain/services/auth.service';
 import { I18nService } from '../../../domain/services/i18n.service';
 import { NavGraphService } from '../../../domain/services/nav-graph.service';
 import { computed, signal } from '@angular/core';
@@ -18,7 +20,10 @@ describe('HeaderComponent', () => {
     flag: '🇺🇸',
   };
 
+  afterEach(() => localStorage.removeItem('auth_token'));
+
   beforeEach(async () => {
+    localStorage.setItem('auth_token', 'stored-token');
     mockI18nService = jasmine.createSpyObj('I18nService', ['setLanguage', 'getCurrentLanguage'], {
       currentLanguageConfig: signal(mockLanguageConfig),
       languages: [
@@ -89,9 +94,14 @@ describe('HeaderComponent', () => {
       expect(mockNavGraph.toHelp).toHaveBeenCalled();
     });
 
-    it('should navigate to home on logout action', () => {
+    it('signs the user out on logout action, also in the browser storage', () => {
+      spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      expect(TestBed.inject(AuthService).isAuthenticated()).toBeTrue();
+
       component.onUserMenuAction('logout');
-      expect(mockNavGraph.toHome).toHaveBeenCalled();
+
+      expect(TestBed.inject(AuthService).isAuthenticated()).toBeFalse();
+      expect(localStorage.getItem('auth_token')).toBeNull();
     });
 
     it('should not throw on unknown action', () => {

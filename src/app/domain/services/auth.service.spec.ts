@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AuthService, AuthUser } from './auth.service';
+import { AuthService, SIGNED_OUT_ROUTE, AuthUser } from './auth.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -139,10 +139,10 @@ describe('AuthService', () => {
       expect(storedToken).toBeNull();
     });
 
-    it('should navigate to login page on logout', () => {
+    it('should leave the page on logout', () => {
       service.logout();
 
-      expect(router.navigate).toHaveBeenCalledWith(['/login']);
+      expect(router.navigate).toHaveBeenCalledWith([SIGNED_OUT_ROUTE]);
     });
   });
 

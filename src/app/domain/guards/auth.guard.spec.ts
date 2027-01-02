@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, UrlTree } from '@angular/router';
 import { authGuard } from './auth.guard';
-import { AuthService } from '../services/auth.service';
+import { AuthService, SIGNED_OUT_ROUTE } from '../services/auth.service';
 
 describe('authGuard', () => {
   let authService: jasmine.SpyObj<AuthService>;
@@ -52,7 +52,7 @@ describe('authGuard', () => {
       expect(router.createUrlTree).not.toHaveBeenCalled();
     });
 
-    it('should redirect to login when user is not authenticated', () => {
+    it('should redirect when user is not authenticated', () => {
       // Mock unauthenticated state
       Object.defineProperty(authService, 'isAuthenticated', {
         get: () => () => false
@@ -67,7 +67,7 @@ describe('authGuard', () => {
 
       expect(result).toBe(mockUrlTree);
       expect(router.createUrlTree).toHaveBeenCalledWith(
-        ['/login'],
+        [SIGNED_OUT_ROUTE],
         { queryParams: { returnUrl: '/protected/resource' } }
       );
     });
@@ -89,7 +89,7 @@ describe('authGuard', () => {
       );
 
       expect(router.createUrlTree).toHaveBeenCalledWith(
-        ['/login'],
+        [SIGNED_OUT_ROUTE],
         { queryParams: { returnUrl: '/users/123/edit' } }
       );
     });
@@ -102,7 +102,7 @@ describe('authGuard', () => {
       );
 
       expect(router.createUrlTree).toHaveBeenCalledWith(
-        ['/login'],
+        [SIGNED_OUT_ROUTE],
         { queryParams: { returnUrl: '/' } }
       );
     });
@@ -115,7 +115,7 @@ describe('authGuard', () => {
       );
 
       expect(router.createUrlTree).toHaveBeenCalledWith(
-        ['/login'],
+        [SIGNED_OUT_ROUTE],
         { queryParams: { returnUrl: '/admin/users/settings' } }
       );
     });
@@ -128,7 +128,7 @@ describe('authGuard', () => {
       );
 
       expect(router.createUrlTree).toHaveBeenCalledWith(
-        ['/login'],
+        [SIGNED_OUT_ROUTE],
         { queryParams: { returnUrl: '/users?page=2&sort=name' } }
       );
     });
@@ -141,7 +141,7 @@ describe('authGuard', () => {
       );
 
       expect(router.createUrlTree).toHaveBeenCalledWith(
-        ['/login'],
+        [SIGNED_OUT_ROUTE],
         { queryParams: { returnUrl: '/profile#settings' } }
       );
     });
@@ -161,7 +161,7 @@ describe('authGuard', () => {
       );
 
       expect(router.createUrlTree).toHaveBeenCalledWith(
-        ['/login'],
+        [SIGNED_OUT_ROUTE],
         { queryParams: { returnUrl: '' } }
       );
     });

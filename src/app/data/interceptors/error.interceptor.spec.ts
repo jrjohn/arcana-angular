@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { HttpClient, provideHttpClient, withInterceptors, HttpErrorResponse, withXhr } from '@angular/common/http';
-import { Router } from '@angular/router';
 import { errorInterceptor } from './error.interceptor';
 import { AuthService } from '../../domain/services/auth.service';
 import { AnalyticsService } from '../../domain/services/analytics.service';
@@ -10,12 +9,10 @@ import { AppError, ErrorCategory } from '../../domain/entities/app-error.model';
 describe('errorInterceptor', () => {
   let httpClient: HttpClient;
   let httpMock: HttpTestingController;
-  let router: jasmine.SpyObj<Router>;
   let authService: jasmine.SpyObj<AuthService>;
   let analytics: jasmine.SpyObj<AnalyticsService>;
 
   beforeEach(() => {
-    const routerSpy = jasmine.createSpyObj('Router', ['navigate']);
     const authServiceSpy = jasmine.createSpyObj('AuthService', ['logout']);
     const analyticsSpy = jasmine.createSpyObj('AnalyticsService', ['trackError']);
 
@@ -23,7 +20,6 @@ describe('errorInterceptor', () => {
       providers: [
         provideHttpClient(withXhr(), withInterceptors([errorInterceptor])),
         provideHttpClientTesting(),
-        { provide: Router, useValue: routerSpy },
         { provide: AuthService, useValue: authServiceSpy },
         { provide: AnalyticsService, useValue: analyticsSpy }
       ]
@@ -31,7 +27,6 @@ describe('errorInterceptor', () => {
 
     httpClient = TestBed.inject(HttpClient);
     httpMock = TestBed.inject(HttpTestingController);
-    router = TestBed.inject(Router) as jasmine.SpyObj<Router>;
     authService = TestBed.inject(AuthService) as jasmine.SpyObj<AuthService>;
     analytics = TestBed.inject(AnalyticsService) as jasmine.SpyObj<AnalyticsService>;
   });
@@ -54,13 +49,12 @@ describe('errorInterceptor', () => {
     req.flush('Invalid data', { status: 400, statusText: 'Bad Request' });
   });
 
-  it('should handle 401 Unauthorized by logging out and redirecting', (done) => {
+  it('should handle 401 Unauthorized by logging out', (done) => {
     httpClient.get('/api/users').subscribe({
       error: (error: AppError) => {
         expect(error.category).toBe(ErrorCategory.AUTHENTICATION);
         expect(error.userMessage).toBe('error.authentication');
         expect(authService.logout).toHaveBeenCalled();
-        expect(router.navigate).toHaveBeenCalledWith(['/login']);
         expect(analytics.trackError).toHaveBeenCalledWith(jasmine.any(Object), undefined, jasmine.any(Object));
         done();
       }

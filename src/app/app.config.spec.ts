@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 import { appConfig } from './app.config';
+import { routes } from './app.routes';
 import { OfflineSyncService } from './data/sync/offline-sync.service';
 import { AnalyticsService } from './domain/services/analytics.service';
 import { AuthService } from './domain/services/auth.service';
@@ -48,5 +49,16 @@ describe('appConfig', () => {
     expect(TestBed.inject(AuthService).getToken()).toBeNull();
     http.get('/api/projects').subscribe();
     expect(requests.expectOne('/api/projects').request.headers.has('Authorization')).toBeFalse();
+  });
+
+  // The wildcard route hides a wrong address: every unknown one ends at home
+  it('sends the signed-out user to a page that exists', () => {
+    http.get('/api/users').subscribe({ error: () => undefined });
+    requests.expectOne('/api/users').flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    const pages = routes[0].children!.map(route => `/${route.path}`);
+    const targets = (TestBed.inject(Router).navigate as jasmine.Spy).calls.allArgs().map(([commands]) => commands[0]);
+    expect(targets.length).toBe(1);
+    expect(pages).toContain(targets[0]);
   });
 });
