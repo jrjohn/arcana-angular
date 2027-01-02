@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Router, CanActivateFn } from '@angular/router';
-import { AuthService } from '../services/auth.service';
+import { AuthService, SIGNED_OUT_ROUTE } from '../services/auth.service';
 
 /**
  * Authentication Guard
@@ -21,8 +21,8 @@ export const authGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
-  // Redirect to login with return URL
-  return router.createUrlTree(['/login'], {
+  // Keep the wanted URL, so that a login page can return to it
+  return router.createUrlTree([SIGNED_OUT_ROUTE], {
     queryParams: { returnUrl: state.url },
   });
 };

@@ -1,9 +1,11 @@
 import { Component, Output, EventEmitter, inject, computed, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { I18nService, type Language as I18nLanguage } from '../../../domain/services/i18n.service';
 import { NavGraphService } from '../../../domain/services/nav-graph.service';
+import { HeaderViewModel } from './header.view-model';
 
 /**
  * Language option interface
@@ -15,16 +17,6 @@ interface Language {
 }
 
 /**
- * User menu action interface
- */
-interface UserMenuAction {
-  icon: string;
-  label: string;
-  action: string;
-  divider?: boolean;
-}
-
-/**
  * Header Component
  * Top navigation bar with branding, search, language selector, and user menu
  */
@@ -32,6 +24,7 @@ interface UserMenuAction {
   selector: 'app-header',
   standalone: true,
   imports: [CommonModule, RouterLink, NgbDropdownModule],
+  providers: [HeaderViewModel],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +35,7 @@ export class HeaderComponent {
 
   private readonly navGraph = inject(NavGraphService);
   private readonly i18nService = inject(I18nService);
+  private readonly viewModel = inject(HeaderViewModel);
 
   // Get current language from I18nService
   currentLanguage = computed(() => {
@@ -60,13 +54,7 @@ export class HeaderComponent {
     flag: lang.flag,
   }));
 
-  userMenuActions: UserMenuAction[] = [
-    { icon: 'bi-person', label: 'My Profile', action: 'profile' },
-    { icon: 'bi-gear', label: 'Settings', action: 'settings' },
-    { icon: 'bi-bell', label: 'Notifications', action: 'notifications' },
-    { icon: 'bi-question-circle', label: 'Help', action: 'help' },
-    { icon: 'bi-box-arrow-right', label: 'Logout', action: 'logout', divider: true },
-  ];
+  readonly userMenuActions = this.viewModel.output.userMenuActions();
 
   // Mock user data
   currentUser = {
@@ -75,6 +63,10 @@ export class HeaderComponent {
     avatar: 'https://i.pravatar.cc/150?img=12',
     role: 'Administrator',
   };
+
+  constructor() {
+    this.viewModel.effect$.openPage$.pipe(takeUntilDestroyed()).subscribe(action => this.openPage(action));
+  }
 
   onSidebarToggle(): void {
     this.sidebarToggle.emit();
@@ -90,6 +82,10 @@ export class HeaderComponent {
   }
 
   onUserMenuAction(action: string): void {
+    this.viewModel.input.chooseMenuAction(action);
+  }
+
+  private openPage(action: string): void {
     switch (action) {
       case 'profile':
         this.navGraph.toProfile();
@@ -103,15 +99,6 @@ export class HeaderComponent {
       case 'help':
         this.navGraph.toHelp();
         break;
-      case 'logout':
-        this.handleLogout();
-        break;
     }
-  }
-
-  private handleLogout(): void {
-    // Here you would integrate with auth service
-    // For now, just navigate to login or home
-    this.navGraph.toHome();
   }
 }

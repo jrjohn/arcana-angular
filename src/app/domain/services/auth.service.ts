@@ -9,6 +9,9 @@ export interface AuthUser {
   role: string;
 }
 
+/** Where a visitor without a session goes. This template has no login page: point it there once you add one. */
+export const SIGNED_OUT_ROUTE = '/home';
+
 /**
  * Authentication Service
  * Manages user authentication state and token storage
@@ -58,7 +61,7 @@ export class AuthService {
    */
   logout(): void {
     this.clearAuthentication();
-    this.router.navigate(['/login']);
+    this.router.navigate([SIGNED_OUT_ROUTE]);
   }
 
   /**
