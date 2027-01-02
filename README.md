@@ -114,7 +114,7 @@ Every item below is mapped to code and tests in [`docs/readme-claims.yaml`](docs
 
 ### 🌍 Internationalization (i18n)
 
-- **Built-in I18nService** (no @ngx-translate): 6 languages (en, zh, zh-TW, es, fr, de) with Signal-based runtime switching, used by header, sidebar and user list
+- **Built-in I18nService** (no @ngx-translate): complete in English and 简体中文, with Signal-based runtime switching, used by header, sidebar and user list. 繁體中文 covers 75 of 160 phrases (the rest shows in 简体中文); Spanish, French and German cover 2 (the rest shows in English)
 
 ### 🧪 Testing & Quality
 
@@ -170,7 +170,7 @@ The data flow follows a clear sequence:
 3. **ViewModel** → Processes inputs, updates signals, triggers effects
 4. **Domain Services** → Execute business logic
 5. **Repositories** → Fetch data using 4-layer caching
-6. **Signals Update** → Component re-renders with OnPush
+6. **Signals Update** → Component re-renders
 
 ### Input/Output/Effect Pattern (100% UDF Compliant)
 
@@ -387,12 +387,6 @@ arcana-angular/
 │   │           ├── indexed-db.service.ts
 │   │           └── lru-cache.service.ts
 │   │
-│   ├── assets/
-│   │   ├── i18n/                  # Translation files
-│   │   │   ├── en.json
-│   │   │   └── zh-TW.json
-│   │   └── images/
-│   │
 │   ├── styles.scss                # Global styles
 │   └── index.html                 # Entry point
 │
@@ -534,7 +528,7 @@ ng generate interface domain/entities/my-model
    - Create DTOs and mappers (`data/dto/`, `data/mappers/`)
    - Implement repository with caching (`data/repositories/`)
    - Build ViewModel with Input/Output/Effect pattern (`presentation/features/*/`)
-   - Create component with OnPush detection (`presentation/features/*/`)
+   - Create component (`presentation/features/*/`)
 
 3. **Write Tests**
    ```bash
@@ -552,7 +546,7 @@ ng generate interface domain/entities/my-model
 
 - **TypeScript Strict Mode**: All code must pass strict type checking
 - **No `any` Types**: Use proper types or `unknown` when type is truly unknown
-- **OnPush Change Detection**: All components use `ChangeDetectionStrategy.OnPush`
+- **OnPush Change Detection**: The layout shell (header, sidebar, main layout) uses `ChangeDetectionStrategy.OnPush`; the other components do not yet
 - **Standalone Components**: No NgModules (use Angular 14+ standalone components)
 - **Clean Architecture**: Respect layer boundaries (Presentation → Domain → Data)
 - **User Input**: Validate it and store it as typed (`SanitizationService.sanitizeText` only removes control characters and outer spaces); never HTML-escape or filter a value before saving it. Angular escapes on display. Use `sanitizeHtml` / `sanitizeUrl` only for markup and links that will be rendered
